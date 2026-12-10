@@ -6,9 +6,9 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex">
   <title>制作記録の編集 | シクミラボ</title>
-  <link rel="icon" href="favicon.svg?v=20261211-lp-3" type="image/svg+xml">
-  <link rel="stylesheet" href="base/admin.css?v=20261211-lp-3">
-  <script type="module" src="base/admin.mjs?v=20261211-lp-3"></script>
+  <link rel="icon" href="favicon.svg?v=20261211-lp-4" type="image/svg+xml">
+  <link rel="stylesheet" href="base/admin.css?v=20261211-lp-4">
+  <script type="module" src="base/admin.mjs?v=20261211-lp-4"></script>
 </head>
 <body>
   <header class="mast"><div class="wrap actions"><div class="brand">SITE BASE <small>by SIKUMI LAB</small></div><nav class="actions" aria-label="設定メニュー"><a href="terms.html">用語マスタ</a><a href="./" target="_blank" rel="noopener">LPの表示 ↗</a></nav></div></header>
@@ -20,6 +20,14 @@
       <div class="actions"><button id="review" class="primary" disabled>変更内容を確認</button><button id="discard" disabled>未反映の変更を取り消す</button></div>
     </section>
     <p id="message" role="status" aria-live="polite"></p>
+    <details class="page-photo">
+      <summary>トップの写真</summary>
+      <form id="hero-form" class="fields">
+        <label>写真のパスまたはHTTPSのURL<input id="hero-image" maxlength="2000" placeholder="初期画像を使う"></label>
+        <p class="muted">空欄に戻すと初期画像を使います。写真の中央を表示枠に合わせて切り抜きます。</p>
+        <div class="actions"><button id="stage-hero" type="submit" disabled>写真を作業一覧へ追加</button></div>
+      </form>
+    </details>
     <div class="heading"><label>分類<select id="category" disabled></select></label><button class="primary" id="add" disabled>＋ 作品を追加</button></div>
     <p class="muted">行の長押し、または↑↓で表示順を変更できます。</p>
     <div id="catalog" role="list" aria-label="制作記録"></div>

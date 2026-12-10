@@ -7,109 +7,139 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>シクミラボ SIKUMI LAB — 動くところまで、やってみる。</title>
 <meta name="description" content="気になったことを手を動かして確かめる、個人の研究室。つくったもの、止まったもの、これからのものの記録。">
-<link rel="icon" href="favicon.svg?v=20261211-lp-3" type="image/svg+xml">
+<link rel="icon" href="favicon.svg?v=20261211-lp-4" type="image/svg+xml">
 <style>
 :root{
-  --navy:#1C3557;
-  --navy-lift:#35558C;
-  --ink:#1F2A38;
-  --muted:#71829C;
-  --line:#E4E7EC;
-  --line-soft:#EDEFF3;
+  --navy:#112a3e;
+  --navy-lift:#28506e;
+  --ink:#182e40;
+  --muted:#4f6374;
+  --line:#cbd8e2;
+  --line-soft:#e4ebf0;
   --surface:#FFFFFF;
-  --bg:#FAFBFC;
-  --gray:#90A4C0;
+  --bg:#fff;
+  --gray:#536a81;
   --mono:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
   --sans:"Noto Sans JP","Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
 body{
   background:var(--bg);color:var(--ink);
   font-family:var(--sans);line-height:1.8;
   -webkit-font-smoothing:antialiased;
 }
-.wrap{max-width:920px;margin:0 auto;padding:0 24px}
+.wrap{max-width:1440px;margin:0 auto;padding-inline:clamp(16px,3vw,44px)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--navy-lift);outline-offset:3px}
 
 /* ---- header ---- */
-header{padding:36px 0 0}
-.mark{display:block}
+.site-header{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+.header-row{display:flex;align-items:center;justify-content:space-between;gap:8px 24px;min-height:72px;padding-block:7px}
+.brand{display:inline-flex;align-items:center;gap:11px;color:var(--navy);text-decoration:none;font-size:clamp(1.25rem,2.7vw,2.45rem);font-weight:900;line-height:1.05;white-space:nowrap}
+.brand img{display:block;width:clamp(30px,3.6vw,44px);height:auto}
+.site-nav{display:flex;gap:clamp(16px,3vw,42px)}
+.site-nav a{display:inline-flex;align-items:center;min-height:44px;color:var(--navy);font-size:clamp(.9375rem,1.45vw,1.16rem);font-weight:750;text-decoration:none;white-space:nowrap}
+.site-nav a:hover{text-decoration:underline;text-underline-offset:.3em}
 
 /* ---- hero ---- */
-.hero{padding:56px 0 64px;border-bottom:1px solid var(--line)}
+.hero{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);align-items:center;gap:clamp(20px,3vw,48px);
+  padding-block:clamp(24px,2.3vw,32px);border-bottom:1px solid var(--line);
+}
 .hero h1{
-  font-size:clamp(28px,6vw,42px);font-weight:600;
-  letter-spacing:.02em;line-height:1.45;color:var(--navy);
+  font-size:clamp(2rem,5.3vw,5rem);font-weight:900;
+  letter-spacing:-.045em;line-height:1.16;color:var(--navy);
 }
-.hero p{
-  margin-top:20px;max-width:44em;
-  font-size:15px;color:var(--muted);
+.hero h1 span{display:block}
+.hero p{margin-top:14px;font-size:clamp(1.0625rem,2.05vw,1.65rem);font-weight:700}
+.hero-link{
+  display:inline-flex;align-items:center;gap:1.15em;min-height:46px;margin-top:21px;padding:.55em 1.1em;
+  border-radius:4px;background:var(--navy);color:#fff;text-decoration:none;font-size:clamp(1rem,1.5vw,1.23rem);font-weight:800;
 }
-.hero p + p{margin-top:12px}
+.hero-link:hover{background:var(--navy-lift)}
+.hero-photo{display:block;width:100%;height:auto;aspect-ratio:1.84;object-fit:cover;object-position:center}
+@media(max-width:780px){
+  .hero{grid-template-columns:1fr;gap:16px;padding-block:26px 18px}
+  .hero h1{font-size:clamp(2rem,8.4vw,3.5rem)}
+  .hero p{margin-top:10px}
+  .hero-link{margin-top:14px}
+  .hero-photo{aspect-ratio:1.9;max-height:320px}
+}
+@media(max-width:480px){
+  html{scroll-padding-top:106px}
+  .header-row{flex-wrap:wrap;gap:0 14px;padding-block:8px 0}
+  .brand{min-height:36px}
+  .site-nav{width:100%;gap:24px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
 /* ---- section ---- */
-section{padding:56px 0 8px}
-.sec-head{display:flex;align-items:baseline;gap:12px;margin-bottom:8px}
-.sec-head h2{font-size:17px;font-weight:600;letter-spacing:.04em;color:var(--navy)}
-.sec-head .count{font-family:var(--mono);font-size:11px;color:var(--gray)}
-.sec-note{font-size:13px;color:var(--muted);margin-bottom:26px}
+#works section{padding:clamp(28px,3vw,42px) 0 8px}
+#works section + section{margin-top:clamp(20px,3vw,40px);border-top:1px solid var(--line)}
+.sec-head{display:flex;align-items:baseline;gap:10px;margin-bottom:6px}
+.sec-head h2{font-size:clamp(1.65rem,3.5vw,3rem);font-weight:900;letter-spacing:-.03em;line-height:1.25;color:var(--navy)}
+.sec-head .count{font-size:.8125rem;color:var(--muted)}
+.sec-note{font-size:.9375rem;color:var(--muted);margin-bottom:18px}
 
 /* ---- grid ---- */
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
-@media(max-width:720px){.grid{grid-template-columns:1fr;gap:16px}}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.5vw,22px)}
+.grid:has(.record.open){align-items:start}
+@media(max-width:930px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:580px){.grid{grid-template-columns:1fr}}
 
 .card{
   background:var(--surface);border:1px solid var(--line);border-radius:6px;
   overflow:hidden;display:flex;flex-direction:column;
 }
-.top{display:flex;gap:15px;padding:16px}
+.top{display:grid;gap:12px;padding:12px 12px 10px}
 .shot{
-  width:88px;flex:none;aspect-ratio:266/500;align-self:flex-start;
-  background:var(--navy);border-radius:4px;overflow:hidden;
-  display:flex;align-items:center;justify-content:center;
-  position:relative;
+  width:100%;min-width:0;aspect-ratio:16/9;align-self:start;
+  background:#edf3f7;border-radius:3px;overflow:hidden;
 }
-.shot img{width:100%;height:100%;object-fit:contain;object-position:center;display:block}
-.shot img.wide{object-fit:contain;object-position:center}
-.card[data-app-name="ルート・ノーツ"] .shot{align-self:flex-start;background:#052624}
-.card[data-app-name="TWIST VECTOR"] .shot{align-self:flex-start;background:#deedf1}
-.shot .ph{opacity:.3}
+.shot img{width:100%;height:100%;object-fit:cover;object-position:center;display:block}
+.shot img.wide{object-fit:contain}
+.card:not(:has(.shot)){align-self:start}
+.top .shot{order:-1}
+@media(max-width:580px){
+  .top:has(.shot){grid-template-columns:minmax(0,1fr) clamp(76px,24vw,114px)}
+  .top .shot{order:0;aspect-ratio:4/3}
+}
 
 .body{flex:1;min-width:0}
-.tagrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.tagrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:7px}
 .state{
-  font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;
+  font-size:.75rem;letter-spacing:.035em;
   padding:2px 8px;border-radius:3px;
 }
 .state.on{background:#EAF0F8;color:var(--navy)}
-.state.off{background:#F1F3F5;color:#8A949F}
-.tech{font-family:var(--mono);font-size:10.5px;color:var(--gray);margin-top:9px;line-height:1.6}
+.state.off{background:#F1F3F5;color:var(--muted)}
+.tech{font-size:.8125rem;color:var(--muted);margin-top:7px;line-height:1.55;overflow-wrap:anywhere}
 
-.card h3{font-size:15.5px;font-weight:600;letter-spacing:.01em;line-height:1.55}
-.former-name{margin-top:6px;font-size:12px;color:var(--muted)}
-.lede{margin-top:6px;font-size:13px;color:var(--muted)}
+.card h3{font-size:clamp(1.125rem,1.8vw,1.55rem);font-weight:850;line-height:1.35;color:var(--navy);overflow-wrap:anywhere}
+.former-name{margin-top:5px;font-size:.8125rem;color:var(--muted)}
+.lede{margin-top:6px;font-size:.9375rem;color:var(--ink);overflow-wrap:anywhere}
 
-.actions{display:flex;gap:8px;padding:0 16px 16px;margin-top:auto}
+.actions{display:flex;flex-wrap:wrap;gap:8px;padding:0 12px 12px;margin-top:auto}
 button.more,a.visit{
-  font-family:var(--sans);font-size:12.5px;line-height:1;
-  padding:8px 13px;border-radius:4px;cursor:pointer;
-  text-decoration:none;display:inline-block;
+  font-family:var(--sans);font-size:.875rem;font-weight:700;line-height:1.2;
+  min-height:44px;padding:8px 13px;border-radius:4px;cursor:pointer;
+  text-decoration:none;display:inline-flex;align-items:center;justify-content:center;
 }
 button.more{background:none;border:1px solid var(--line);color:var(--muted)}
 button.more:hover{border-color:var(--gray);color:var(--navy)}
-a.visit{background:var(--navy);border:1px solid var(--navy);color:#fff}
+a.visit{margin-left:auto;background:var(--navy);border:1px solid var(--navy);color:#fff}
 a.visit:hover{background:var(--navy-lift);border-color:var(--navy-lift)}
 button.more:focus-visible,a.visit:focus-visible{outline:2px solid var(--navy-lift);outline-offset:2px}
 
 /* ---- record ---- */
-.record{display:none;padding:0 16px 4px;border-top:1px solid var(--line-soft);margin-top:4px}
+.record{display:none;padding:0 14px 14px;border-top:1px solid var(--line-soft)}
 .record.open{display:block;padding-top:14px}
-.record dl{display:grid;grid-template-columns:auto 1fr;gap:7px 14px}
+.record dl{display:grid;grid-template-columns:1fr;gap:4px}
 .record dt{
   font-family:var(--mono);font-size:10px;letter-spacing:.06em;
   color:var(--gray);white-space:nowrap;padding-top:5px;
 }
-.record dd{font-size:13px;line-height:1.75;color:var(--ink);white-space:pre-line}
+.record dd{font-size:.9375rem;line-height:1.75;color:var(--ink);white-space:pre-line;overflow-wrap:anywhere;margin-bottom:9px}
 .record .sub{display:block;width:100%;margin-top:14px;border:1px solid var(--line);border-radius:4px}
 .record .demo-video{margin:16px 0 4px;white-space:normal}
 .record .demo-video video{display:block;width:100%;max-height:70vh;aspect-ratio:622/1280;object-fit:contain;background:#10161c;border:1px solid var(--line);border-radius:4px}
@@ -127,16 +157,10 @@ button.more:focus-visible,a.visit:focus-visible{outline:2px solid var(--navy-lif
   font-family:var(--mono);font-size:10px;letter-spacing:.06em;
   color:var(--gray);font-weight:400;margin-right:9px;
 }
-@media(max-width:420px){
-  .record dl{grid-template-columns:1fr;gap:2px 0}
-  .record dd{margin-bottom:9px}
-}
-
-
 /* ---- learn ---- */
 .learn{padding:64px 0 0;border-top:1px solid var(--line);margin-top:64px}
-.learn h2{font-size:17px;font-weight:600;letter-spacing:.04em;color:var(--navy);margin-bottom:16px}
-.learn p{font-size:14px;color:var(--muted);max-width:44em}
+.learn h2,.maker h2,.about h2{font-size:clamp(1.5rem,2.8vw,2.25rem);font-weight:850;color:var(--navy);margin-bottom:12px}
+.learn p,.maker p,.about p{font-size:1rem;color:var(--muted);max-width:50em}
 .learn p + p{margin-top:12px}
 .about .mail{
   margin-top:18px;font-family:var(--mono);font-size:13px;
@@ -145,8 +169,6 @@ button.more:focus-visible,a.visit:focus-visible{outline:2px solid var(--navy-lif
 
 /* ---- maker ---- */
 .maker{padding:64px 0 0;border-top:1px solid var(--line);margin-top:64px}
-.maker h2{font-size:17px;font-weight:600;letter-spacing:.04em;color:var(--navy);margin-bottom:16px}
-.maker p{font-size:14px;color:var(--muted);max-width:44em}
 .maker p + p{margin-top:12px}
 .maker .strand{
   margin-top:14px;padding-left:14px;border-left:2px solid var(--line);
@@ -173,8 +195,6 @@ button.more:focus-visible,a.visit:focus-visible{outline:2px solid var(--navy-lif
 
 /* ---- about / footer ---- */
 .about{padding:64px 0 0;border-top:1px solid var(--line);margin-top:64px}
-.about h2{font-size:17px;font-weight:600;letter-spacing:.04em;color:var(--navy);margin-bottom:16px}
-.about p{font-size:14px;color:var(--muted);max-width:44em}
 .about p + p{margin-top:12px}
 footer{padding:48px 0 64px;margin-top:56px;border-top:1px solid var(--line)}
 footer p{font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--gray)}
@@ -235,30 +255,31 @@ body.lb-open{overflow:hidden}
 </head>
 <body>
 
-<div class="wrap">
-
-<header>
-  <svg class="mark" width="170" height="42" viewBox="0 0 170 42" role="img" aria-label="シクミラボ SIKUMI LAB">
-    <g transform="scale(0.65625)">
-      <rect width="64" height="64" rx="8" fill="#1C3557"/>
-      <rect x="17" y="14" width="12" height="36" fill="#FFFFFF"/>
-      <rect x="29" y="38" width="18" height="12" fill="#90A4C0"/>
-    </g>
-    <text x="55" y="20" font-size="19" font-weight="500" textLength="115" lengthAdjust="spacing" fill="#1C3557" font-family="Noto Sans JP,Hiragino Sans,Yu Gothic UI,Meiryo,sans-serif">シクミラボ</text>
-    <text x="55" y="38" font-size="11" textLength="115" lengthAdjust="spacing" fill="#71829C" font-family="Noto Sans JP,Hiragino Sans,Yu Gothic UI,Meiryo,sans-serif">SIKUMI LAB</text>
-  </svg>
+<header class="site-header">
+  <div class="wrap header-row">
+    <a class="brand" href="#top" aria-label="SIKUMI LAB トップ">
+      <img src="favicon.svg?v=20261211-lp-4" width="44" height="44" alt="">
+      SIKUMI LAB
+    </a>
+    <nav class="site-nav" aria-label="ページ内メニュー">
+      <a href="#works">制作記録</a>
+      <a href="#maker">つくっている人</a>
+    </nav>
+  </div>
 </header>
 
-<div class="hero">
-  <h1>動くところまで、<br>やってみる。</h1>
-  <p>ここは個人の実験室です。</p>
-  <p>気になることがあるとまずその仕組みが知りたくなる。ただ読んで分かった気になるだけでは腑に落ちないので自分で組み立ててみる。</p>
-  <p>理解するために作る。作ってみてできることとできないことを知る。シクミラボという名前もそこから取りました。</p>
-  <p>実験室なので並んでいるのは完成品だけではありません。途中で止めたものや関心が移って放置しているものもそのまま置いています。うまくいかなかったことも実験の結果です。</p>
-  <p>思いついたときに始められる。飽きたらそこで止められる。こんなやり方ができるのは個人の実験室だからです。</p>
-</div>
+<div class="wrap" id="top">
+<main>
+<section class="hero" aria-labelledby="hero-title">
+  <div>
+    <h1 id="hero-title"><span>動くところまで、</span><span>やってみる。</span></h1>
+    <p>ここは個人の実験室です。</p>
+    <a class="hero-link" href="#works">制作記録を見る <span aria-hidden="true">›</span></a>
+  </div>
+  <img class="hero-photo" src="img/hero-notebook.webp?v=20261211-lp-4" width="1536" height="1024" alt="" fetchpriority="high">
+</section>
 
-<main id="works"></main>
+<div id="works"></div>
 
 <div class="learn">
   <h2>やってみて分かったこと</h2>
@@ -268,7 +289,7 @@ body.lb-open{overflow:hidden}
   <p>ほどいて分かった小さな仕組みを今度は組み合わせてみたい。それぞれは地味でも掛け合わせれば化学反応のように想像もしなかった面白いものになるかもしれません。</p>
 </div>
 
-<div class="maker">
+<div class="maker" id="maker">
   <h2>つくっている人</h2>
   <p class="lead">ここで実験をしている人のことです。</p>
   <button class="more" type="button" aria-expanded="false" aria-controls="maker-body">読む</button>
@@ -296,11 +317,16 @@ body.lb-open{overflow:hidden}
 
 <div class="about">
   <h2>この実験室について</h2>
+  <p>気になることがあるとまずその仕組みが知りたくなる。ただ読んで分かった気になるだけでは腑に落ちないので自分で組み立ててみる。</p>
+  <p>理解するために作る。作ってみてできることとできないことを知る。シクミラボという名前もそこから取りました。</p>
+  <p>実験室なので並んでいるのは完成品だけではありません。途中で止めたものや関心が移って放置しているものもそのまま置いています。うまくいかなかったことも実験の結果です。</p>
+  <p>思いついたときに始められる。飽きたらそこで止められる。こんなやり方ができるのは個人の実験室だからです。</p>
   <p>人と向き合って言葉をやりとりする仕事を長くしてきました。相手の話を聞いて理解し、自分の言葉で伝える。当たり前のことですがいつも難しさを感じていました。</p>
   <p>分かったつもりで話すとどこかで食い違いが生まれます。だから自分で組み立てて確かめる。できることが分かっていれば安心して伝えられます。</p>
   <p>ここに並んでいるものは誰かに納品するために始めたものではありません。気になったことを自分で確かめるために作ったものです。気になるものがあれば声をかけてください。</p>
   <p class="mail">hello@sikumilab.com</p>
 </div>
+</main>
 
 <footer>
   <p id="last-updated">最終更新：2026/12/06 17:52（日本時間）</p>
@@ -322,7 +348,7 @@ body.lb-open{overflow:hidden}
 </div>
 
 <script type="module">
-import { VERSION, formatUpdatedAt, readPublished, publicSections, termIndex } from './base/catalog.mjs?v=20261211-lp-3';
+import { VERSION, DEFAULT_HERO_IMAGE, formatUpdatedAt, readPublished, publicSections, termIndex } from './base/catalog.mjs?v=20261211-lp-4';
 
 const published = readPublished();
 const SECTIONS = publicSections(published);
@@ -332,23 +358,22 @@ document.querySelector('#build-version').textContent = '検証版 ' + VERSION;
 
 
 /* ---------- rendering ---------- */
-const PLACEHOLDER = `
-  <svg class="ph" width="34" height="34" viewBox="0 0 64 64" aria-hidden="true">
-    <rect x="17" y="14" width="12" height="36" fill="#FFFFFF"/>
-    <rect x="29" y="38" width="18" height="12" fill="#90A4C0"/>
-  </svg>`;
-
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 const ASSET_VERSION = VERSION;
 const assetURL = src => src.startsWith('img/') ? `${src}?v=${ASSET_VERSION}` : src;
+if (published.heroImage !== DEFAULT_HERO_IMAGE) {
+  const photo = document.querySelector('.hero-photo');
+  photo.addEventListener('error', () => { photo.src = assetURL(DEFAULT_HERO_IMAGE); }, {once:true});
+  photo.src = assetURL(published.heroImage);
+}
 
 function cardHTML(item, id){
   const shot = item.image
-    ? `<img class="${item.wide ? 'wide' : ''}" src="${esc(assetURL(item.image))}" alt="${esc(item.name)}の画面" loading="lazy">`
-    : PLACEHOLDER;
+    ? `<div class="shot"><img class="${item.wide ? 'wide' : ''}" src="${esc(assetURL(item.image))}" alt="${esc(item.name)}の画面" loading="lazy"></div>`
+    : '';
   const visit = item.url
-    ? `<a class="visit" href="${esc(item.url)}" target="_blank" rel="noopener">開く</a>`
+    ? `<a class="visit" href="${esc(item.url)}" target="_blank" rel="noopener">開く <span aria-hidden="true">&nbsp;↗</span></a>`
     : '';
   const r = item.record;
   const detail = (label,value) => value ? `<dt>${esc(label)}</dt><dd>${esc(value)}</dd>` : '';
@@ -356,17 +381,21 @@ function cardHTML(item, id){
   return `
   <article class="card" data-app-name="${esc(item.name)}">
     <div class="top">
-      <div class="shot">${shot}</div>
       <div class="body">
+        <h3>${esc(item.name)}</h3>
         <div class="tagrow">
           <span class="state ${item.live ? 'on' : 'off'}">${esc(item.state)}</span>
         </div>
-        <h3>${esc(item.name)}</h3>
         ${item.formerName ? `<p class="former-name">（旧${esc(item.formerName)}）</p>` : ''}
         <p class="lede">${esc(item.lede)}</p>
         <p class="tech">${esc(item.tech)}</p>
       </div>
+      ${shot}
     </div>
+    ${hasDetails || visit ? `<div class="actions">
+      ${hasDetails ? `<button class="more" type="button" aria-expanded="false" aria-controls="rec-${id}">記録を読む</button>` : ''}
+      ${visit}
+    </div>` : ''}
     ${hasDetails ? `<div class="record" id="rec-${id}">
       ${r.notice ? `<p class="notice">${esc(r.notice)}</p>` : ''}
       <dl>
@@ -385,10 +414,6 @@ function cardHTML(item, id){
       ${item.origin ? `<p class="origin"><b>名前の由来</b>${esc(item.origin)}</p>` : ''}
       ${(item.sub ? [].concat(item.sub) : []).map(src =>
         `<img class="sub" src="${esc(assetURL(src))}" alt="${esc(item.name)}の画面" loading="lazy">`).join('')}
-    </div>` : ''}
-    ${hasDetails || visit ? `<div class="actions">
-      ${hasDetails ? `<button class="more" type="button" aria-expanded="false" aria-controls="rec-${id}">記録を読む</button>` : ''}
-      ${visit}
     </div>` : ''}
   </article>`;
 }

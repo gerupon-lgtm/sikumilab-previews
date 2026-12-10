@@ -1,6 +1,6 @@
 // © 2026 SIKUMI LAB — SITE BASE
-import { VERSION, readWorkspace, stageSections, applyWork, discardWork, describeWork, webUrl, mediaPath } from './catalog.mjs?v=20261211-lp-3';
-import { attachReorder } from './reorder.mjs?v=20261211-lp-3';
+import { VERSION, DEFAULT_HERO_IMAGE, readWorkspace, stageSections, stageHeroImage, applyWork, discardWork, describeWork, webUrl, mediaPath } from './catalog.mjs?v=20261211-lp-4';
+import { attachReorder } from './reorder.mjs?v=20261211-lp-4';
 
 const get = id => document.getElementById(id);
 const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({
@@ -37,6 +37,11 @@ function render() {
         <button type="button" data-action="down" aria-label="${escape(item.name)}を下へ" ${i===items.length-1 ? 'disabled' : ''}>↓</button>
       </div>
     </article>`).join('') || '<p>この分類に作品はありません。</p>';
+}
+
+function renderHeroForm() {
+  const {heroImage} = workspace.work ?? workspace.published;
+  get('hero-image').value=heroImage===DEFAULT_HERO_IMAGE ? '' : heroImage;
 }
 
 function stage(next) {
@@ -153,9 +158,33 @@ get('build-version').textContent=`検証版 ${VERSION}`;
 try {
   workspace=readWorkspace();
   categoryId=sections()[0].id;
-  get('category').disabled=get('add').disabled=false;
+  get('category').disabled=get('add').disabled=get('stage-hero').disabled=false;
+  renderHeroForm();
   render();
 } catch(error) { message(error.message); }
+
+get('hero-form').onsubmit=async event=>{
+  event.preventDefault();
+  const input=get('hero-image');
+  const button=get('stage-hero');
+  button.disabled=true;
+  input.readOnly=true;
+  const value=input.value.trim();
+  const previous=workspace;
+  try {
+    const path=mediaPath(value,'トップの写真');
+    if(path){
+      const image=new Image();
+      image.src=path.startsWith('img/') ? `${path}?v=${VERSION}` : path;
+      await image.decode().catch(()=>{throw new Error('写真を読み込めません。画像のパスまたはURLを確認してください。');});
+    }
+    workspace=stageHeroImage(previous,value);
+    renderHeroForm();
+    render();
+    message(workspace.work ? '写真を作業一覧に保存しました。' : '反映済みの写真と同じです。');
+  } catch(error) { message(error.message); }
+  finally { button.disabled=false; input.readOnly=false; }
+};
 
 get('category').onchange=event=>{ categoryId=event.target.value; render(); };
 get('add').onclick=()=>openEditor(null);
@@ -200,6 +229,6 @@ confirmDialog.querySelector('form').onsubmit=event=>{
 };
 get('discard').onclick=()=>{
   if (!window.confirm('未反映の変更をすべて取り消しますか？')) return;
-  try { workspace=discardWork(workspace);render();message('未反映の変更を取り消しました。'); }
+  try { workspace=discardWork(workspace);renderHeroForm();render();message('未反映の変更を取り消しました。'); }
   catch(error) { message(error.message); }
 };

@@ -1,16 +1,17 @@
 // © 2026 SIKUMI LAB — SITE BASE
-import { INITIAL_CATALOG } from './initial-catalog.mjs?v=20261211-lp-3';
-import { INITIAL_TERMS } from './initial-terms.mjs?v=20261211-lp-3';
+import { INITIAL_CATALOG } from './initial-catalog.mjs?v=20261211-lp-4';
+import { INITIAL_TERMS } from './initial-terms.mjs?v=20261211-lp-4';
 
-export const VERSION = '20261211-lp-3';
+export const VERSION = '20261211-lp-4';
 export const STORAGE_KEY = 'sikumilab-lp-site-base-catalog-v1';
+export const DEFAULT_HERO_IMAGE = 'img/hero-notebook.webp';
 const format = new Intl.DateTimeFormat('ja-JP', {
   timeZone: 'Asia/Tokyo', dateStyle: 'short', timeStyle: 'short', hourCycle: 'h23'
 });
 export const formatUpdatedAt = time => format.format(new Date(time));
 
 function snapshot() {
-  return { revision: 'initial', updatedAt: null, sections: structuredClone(INITIAL_CATALOG), terms: structuredClone(INITIAL_TERMS) };
+  return { revision: 'initial', updatedAt: null, sections: structuredClone(INITIAL_CATALOG), terms: structuredClone(INITIAL_TERMS), heroImage: DEFAULT_HERO_IMAGE };
 }
 
 export function readWorkspace(storage = localStorage) {
@@ -22,7 +23,11 @@ export function readWorkspace(storage = localStorage) {
     throw new Error('保存データを読み込めませんでした。');
   }
   workspace.published.terms ??= structuredClone(INITIAL_TERMS);
-  if (workspace.work) workspace.work.terms ??= workspace.published.terms;
+  workspace.published.heroImage ??= DEFAULT_HERO_IMAGE;
+  if (workspace.work) {
+    workspace.work.terms ??= workspace.published.terms;
+    workspace.work.heroImage ??= workspace.published.heroImage;
+  }
   return workspace;
 }
 
@@ -36,22 +41,30 @@ export function publicSections({ sections }) {
 }
 
 export function stageSections(workspace, sections, storage = localStorage) {
-  return stage(workspace,sections,workspace.work?.terms ?? workspace.published.terms,storage);
+  const current = workspace.work ?? workspace.published;
+  return stage(workspace,{...current,sections},storage);
 }
 
 export function stageTerms(workspace, terms, storage = localStorage) {
-  return stage(workspace,workspace.work?.sections ?? workspace.published.sections,terms,storage);
+  const current = workspace.work ?? workspace.published;
+  return stage(workspace,{...current,terms},storage);
+}
+
+export function stageHeroImage(workspace,input,storage = localStorage) {
+  const current = workspace.work ?? workspace.published;
+  const heroImage = mediaPath(input,'トップの写真') ?? DEFAULT_HERO_IMAGE;
+  return stage(workspace,{...current,heroImage},storage);
 }
 
 export function discardWork(workspace,storage = localStorage) {
-  return stage(workspace,workspace.published.sections,workspace.published.terms,storage);
+  return stage(workspace,workspace.published,storage);
 }
 
-function stage(workspace,sections,terms,storage) {
+function stage(workspace,{sections,terms,heroImage},storage) {
   checkCurrent(workspace, storage);
   const same = JSON.stringify(workspace.published.sections) === JSON.stringify(sections) &&
-    JSON.stringify(workspace.published.terms) === JSON.stringify(terms);
-  const work = same ? null : { baseRevision: workspace.work?.baseRevision ?? workspace.published.revision, sections, terms };
+    JSON.stringify(workspace.published.terms) === JSON.stringify(terms) && workspace.published.heroImage === heroImage;
+  const work = same ? null : { baseRevision: workspace.work?.baseRevision ?? workspace.published.revision, sections, terms, heroImage };
   return writeWorkspace({ published: workspace.published, work },storage);
 }
 
@@ -60,13 +73,17 @@ export function applyWork(workspace, storage = localStorage) {
   if (!workspace.work || workspace.work.baseRevision !== workspace.published.revision) {
     throw new Error('確定できる作業がありません。');
   }
-  const published = { revision: crypto.randomUUID(), updatedAt: new Date().toISOString(), sections: workspace.work.sections, terms: workspace.work.terms };
+  const {sections,terms,heroImage} = workspace.work;
+  const published = { revision: crypto.randomUUID(), updatedAt: new Date().toISOString(), sections, terms, heroImage };
   return writeWorkspace({ published, work: null },storage);
 }
 
 export function describeWork(workspace) {
   const {published,work}=workspace;
   const changes=changeSummary(published.sections,work.sections);
+  if (published.heroImage!==work.heroImage) {
+    changes.push({name:'トップの写真',details:[`変更前 · ${published.heroImage}`,`変更後 · ${work.heroImage}`]});
+  }
   const before=new Map(published.terms.map(row=>[row.word,row]));
   const after=new Map(work.terms.map(row=>[row.word,row]));
   for (const [word,row] of after) {
