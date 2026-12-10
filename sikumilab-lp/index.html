@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<!-- © 2026 SIKUMI LAB -->
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>シクミラボ SIKUMI LAB — 動くところまで、やってみる。</title>
+<meta name="description" content="気になったことを手を動かして確かめる、個人の研究室。つくったもの、止まったもの、これからのものの記録。">
+<link rel="icon" href="favicon.svg?v=20261211-lp-3" type="image/svg+xml">
+<style>
+:root{
+  --navy:#1C3557;
+  --navy-lift:#35558C;
+  --ink:#1F2A38;
+  --muted:#71829C;
+  --line:#E4E7EC;
+  --line-soft:#EDEFF3;
+  --surface:#FFFFFF;
+  --bg:#FAFBFC;
+  --gray:#90A4C0;
+  --mono:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
+  --sans:"Noto Sans JP","Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);color:var(--ink);
+  font-family:var(--sans);line-height:1.8;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:920px;margin:0 auto;padding:0 24px}
+
+/* ---- header ---- */
+header{padding:36px 0 0}
+.mark{display:block}
+
+/* ---- hero ---- */
+.hero{padding:56px 0 64px;border-bottom:1px solid var(--line)}
+.hero h1{
+  font-size:clamp(28px,6vw,42px);font-weight:600;
+  letter-spacing:.02em;line-height:1.45;color:var(--navy);
+}
+.hero p{
+  margin-top:20px;max-width:44em;
+  font-size:15px;color:var(--muted);
+}
+.hero p + p{margin-top:12px}
+
+/* ---- section ---- */
+section{padding:56px 0 8px}
+.sec-head{display:flex;align-items:baseline;gap:12px;margin-bottom:8px}
+.sec-head h2{font-size:17px;font-weight:600;letter-spacing:.04em;color:var(--navy)}
+.sec-head .count{font-family:var(--mono);font-size:11px;color:var(--gray)}
+.sec-note{font-size:13px;color:var(--muted);margin-bottom:26px}
+
+/* ---- grid ---- */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:720px){.grid{grid-template-columns:1fr;gap:16px}}
+
+.card{
+  background:var(--surface);border:1px solid var(--line);border-radius:6px;
+  overflow:hidden;display:flex;flex-direction:column;
+}
+.top{display:flex;gap:15px;padding:16px}
+.shot{
+  width:88px;flex:none;aspect-ratio:266/500;align-self:flex-start;
+  background:var(--navy);border-radius:4px;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+  position:relative;
+}
+.shot img{width:100%;height:100%;object-fit:contain;object-position:center;display:block}
+.shot img.wide{object-fit:contain;object-position:center}
+.card[data-app-name="ルート・ノーツ"] .shot{align-self:flex-start;background:#052624}
+.card[data-app-name="TWIST VECTOR"] .shot{align-self:flex-start;background:#deedf1}
+.shot .ph{opacity:.3}
+
+.body{flex:1;min-width:0}
+.tagrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.state{
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;
+  padding:2px 8px;border-radius:3px;
+}
+.state.on{background:#EAF0F8;color:var(--navy)}
+.state.off{background:#F1F3F5;color:#8A949F}
+.tech{font-family:var(--mono);font-size:10.5px;color:var(--gray);margin-top:9px;line-height:1.6}
+
+.card h3{font-size:15.5px;font-weight:600;letter-spacing:.01em;line-height:1.55}
+.former-name{margin-top:6px;font-size:12px;color:var(--muted)}
+.lede{margin-top:6px;font-size:13px;color:var(--muted)}
+
+.actions{display:flex;gap:8px;padding:0 16px 16px;margin-top:auto}
+button.more,a.visit{
+  font-family:var(--sans);font-size:12.5px;line-height:1;
+  padding:8px 13px;border-radius:4px;cursor:pointer;
+  text-decoration:none;display:inline-block;
+}
+button.more{background:none;border:1px solid var(--line);color:var(--muted)}
+button.more:hover{border-color:var(--gray);color:var(--navy)}
+a.visit{background:var(--navy);border:1px solid var(--navy);color:#fff}
+a.visit:hover{background:var(--navy-lift);border-color:var(--navy-lift)}
+button.more:focus-visible,a.visit:focus-visible{outline:2px solid var(--navy-lift);outline-offset:2px}
+
+/* ---- record ---- */
+.record{display:none;padding:0 16px 4px;border-top:1px solid var(--line-soft);margin-top:4px}
+.record.open{display:block;padding-top:14px}
+.record dl{display:grid;grid-template-columns:auto 1fr;gap:7px 14px}
+.record dt{
+  font-family:var(--mono);font-size:10px;letter-spacing:.06em;
+  color:var(--gray);white-space:nowrap;padding-top:5px;
+}
+.record dd{font-size:13px;line-height:1.75;color:var(--ink);white-space:pre-line}
+.record .sub{display:block;width:100%;margin-top:14px;border:1px solid var(--line);border-radius:4px}
+.record .demo-video{margin:16px 0 4px;white-space:normal}
+.record .demo-video video{display:block;width:100%;max-height:70vh;aspect-ratio:622/1280;object-fit:contain;background:#10161c;border:1px solid var(--line);border-radius:4px}
+.record .demo-video figcaption{margin-top:7px;font-size:11.5px;line-height:1.7;color:var(--muted)}
+.record .icon-sm{display:block;width:56px;height:56px;margin-top:14px;border-radius:13px;border:1px solid var(--line)}
+.record .notice{
+  margin-bottom:12px;padding:7px 11px;border-radius:4px;
+  background:#F4F6F9;font-size:11.5px;line-height:1.6;color:var(--muted);
+}
+.record .origin{
+  margin-top:14px;padding-top:11px;border-top:1px solid var(--line-soft);
+  font-size:12px;line-height:1.7;color:var(--muted);
+}
+.record .origin b{
+  font-family:var(--mono);font-size:10px;letter-spacing:.06em;
+  color:var(--gray);font-weight:400;margin-right:9px;
+}
+@media(max-width:420px){
+  .record dl{grid-template-columns:1fr;gap:2px 0}
+  .record dd{margin-bottom:9px}
+}
+
+
+/* ---- learn ---- */
+.learn{padding:64px 0 0;border-top:1px solid var(--line);margin-top:64px}
+.learn h2{font-size:17px;font-weight:600;letter-spacing:.04em;color:var(--navy);margin-bottom:16px}
+.learn p{font-size:14px;color:var(--muted);max-width:44em}
+.learn p + p{margin-top:12px}
+.about .mail{
+  margin-top:18px;font-family:var(--mono);font-size:13px;
+  letter-spacing:.04em;color:var(--navy);
+}
+
+/* ---- maker ---- */
+.maker{padding:64px 0 0;border-top:1px solid var(--line);margin-top:64px}
+.maker h2{font-size:17px;font-weight:600;letter-spacing:.04em;color:var(--navy);margin-bottom:16px}
+.maker p{font-size:14px;color:var(--muted);max-width:44em}
+.maker p + p{margin-top:12px}
+.maker .strand{
+  margin-top:14px;padding-left:14px;border-left:2px solid var(--line);
+  font-size:14px;color:var(--muted);line-height:2;
+}
+.maker .body{display:none}
+.maker .body.open{padding-top:16px}
+.maker .body.open{display:block}
+.maker .lead{font-size:14px;color:var(--muted);max-width:44em;margin-bottom:14px}
+.maker .sign{
+  margin-top:26px;padding-top:18px;border-top:1px solid var(--line-soft);
+}
+.maker .sign b{
+  display:block;font-family:var(--mono);font-size:13px;letter-spacing:.06em;
+  color:var(--navy);font-weight:600;margin-bottom:6px;
+}
+
+.maker .reading{
+  margin-top:24px;padding-top:18px;border-top:1px solid var(--line-soft);
+}
+.maker .reading-title{font-weight:600;color:var(--navy)}
+.maker .reading a{color:var(--navy);text-underline-offset:3px}
+.maker .reading a:focus-visible{outline:2px solid var(--navy-lift);outline-offset:3px}
+
+/* ---- about / footer ---- */
+.about{padding:64px 0 0;border-top:1px solid var(--line);margin-top:64px}
+.about h2{font-size:17px;font-weight:600;letter-spacing:.04em;color:var(--navy);margin-bottom:16px}
+.about p{font-size:14px;color:var(--muted);max-width:44em}
+.about p + p{margin-top:12px}
+footer{padding:48px 0 64px;margin-top:56px;border-top:1px solid var(--line)}
+footer p{font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--gray)}
+
+/* ---- term tooltip ---- */
+.term{
+  font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;
+  border-bottom:1px dotted var(--gray);cursor:pointer;
+}
+.term:hover{border-bottom-color:var(--navy);color:var(--navy)}
+.term:focus-visible{outline:2px solid var(--navy-lift);outline-offset:2px}
+
+#tip{
+  position:fixed;left:50%;bottom:18px;z-index:60;
+  width:min(620px,calc(100% - 32px));
+  transform:translateX(-50%) translateY(130%);
+  background:var(--surface);border:1px solid var(--line);
+  border-left:3px solid var(--navy);border-radius:6px;
+  box-shadow:0 8px 28px rgba(28,53,87,.18);
+  padding:14px 42px 15px 16px;
+  opacity:0;pointer-events:none;
+  transition:transform .18s ease,opacity .18s ease;
+}
+#tip.show{transform:translateX(-50%) translateY(0);opacity:1;pointer-events:auto}
+#tip b{display:block;font-size:12.5px;font-weight:600;color:var(--navy);letter-spacing:.02em;margin-bottom:4px}
+#tip p{font-size:13px;line-height:1.75;color:var(--ink);white-space:pre-line;overflow-wrap:anywhere;max-height:36dvh;overflow:auto}
+#tip .x{
+  position:absolute;top:7px;right:9px;width:26px;height:26px;
+  background:none;border:0;border-radius:4px;cursor:pointer;
+  color:var(--muted);font-size:16px;line-height:1;
+}
+#tip .x:hover{background:#F1F3F5;color:var(--navy)}
+@media(prefers-reduced-motion:reduce){#tip{transition:none}}
+
+/* ---- lightbox ---- */
+.shot img,.record .sub{cursor:zoom-in}
+#lb{
+  position:fixed;inset:0;z-index:80;display:none;
+  align-items:center;justify-content:center;
+  background:rgba(14,20,31,.88);padding:24px;
+}
+#lb.show{display:flex}
+#lb img{
+  max-width:100%;max-height:100%;
+  border-radius:6px;box-shadow:0 12px 40px rgba(0,0,0,.45);
+  cursor:default;
+}
+#lb .close{
+  position:absolute;top:14px;right:14px;
+  width:42px;height:42px;border-radius:50%;
+  background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);
+  color:#fff;font-size:20px;line-height:1;cursor:pointer;
+}
+#lb .close:hover{background:rgba(255,255,255,.26)}
+#lb .close:focus-visible{outline:2px solid #fff;outline-offset:2px}
+body.lb-open{overflow:hidden}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+<header>
+  <svg class="mark" width="170" height="42" viewBox="0 0 170 42" role="img" aria-label="シクミラボ SIKUMI LAB">
+    <g transform="scale(0.65625)">
+      <rect width="64" height="64" rx="8" fill="#1C3557"/>
+      <rect x="17" y="14" width="12" height="36" fill="#FFFFFF"/>
+      <rect x="29" y="38" width="18" height="12" fill="#90A4C0"/>
+    </g>
+    <text x="55" y="20" font-size="19" font-weight="500" textLength="115" lengthAdjust="spacing" fill="#1C3557" font-family="Noto Sans JP,Hiragino Sans,Yu Gothic UI,Meiryo,sans-serif">シクミラボ</text>
+    <text x="55" y="38" font-size="11" textLength="115" lengthAdjust="spacing" fill="#71829C" font-family="Noto Sans JP,Hiragino Sans,Yu Gothic UI,Meiryo,sans-serif">SIKUMI LAB</text>
+  </svg>
+</header>
+
+<div class="hero">
+  <h1>動くところまで、<br>やってみる。</h1>
+  <p>ここは個人の実験室です。</p>
+  <p>気になることがあるとまずその仕組みが知りたくなる。ただ読んで分かった気になるだけでは腑に落ちないので自分で組み立ててみる。</p>
+  <p>理解するために作る。作ってみてできることとできないことを知る。シクミラボという名前もそこから取りました。</p>
+  <p>実験室なので並んでいるのは完成品だけではありません。途中で止めたものや関心が移って放置しているものもそのまま置いています。うまくいかなかったことも実験の結果です。</p>
+  <p>思いついたときに始められる。飽きたらそこで止められる。こんなやり方ができるのは個人の実験室だからです。</p>
+</div>
+
+<main id="works"></main>
+
+<div class="learn">
+  <h2>やってみて分かったこと</h2>
+  <p>どんな技術でも振る舞いと使う手順が分かれば格段に付き合いやすくなります。中身の原理を全部理解していなくても「どう動くか」「どういう順で触ればいいか」がつかめれば道具として使えるようになる。</p>
+  <p>そして一見難しそうなものもほどいていくと小さくて簡単な仕組みの組み合わせでできています。難しいのは個々の部品ではなくそれをどう組むかの方でした。</p>
+  <p>いま手こずっているのはUI/UXの設計です。動くものは作れても使う人にとって自然な形にするのは別の難しさがあります。ここも手順として整理できないか作りながら考えています。</p>
+  <p>ほどいて分かった小さな仕組みを今度は組み合わせてみたい。それぞれは地味でも掛け合わせれば化学反応のように想像もしなかった面白いものになるかもしれません。</p>
+</div>
+
+<div class="maker">
+  <h2>つくっている人</h2>
+  <p class="lead">ここで実験をしている人のことです。</p>
+  <button class="more" type="button" aria-expanded="false" aria-controls="maker-body">読む</button>
+  <div class="body" id="maker-body">
+  <p>興味が湧くと自分でもやってみたくなります。</p>
+  <p>子どものころは工作とプラモデルばかり作っていました。時計などの機械を分解して親に怒られることもありました。壊したかったわけではなく、中がどうなっていて、どうして動くのかを知りたかったのだと思います。組み立てて動くか確かめ、うまくいかなければ原因を探す。Webアプリを作っている今も、やっていることはあまり変わりません。</p>
+  <p>高校時代はギターとシンセサイザーに熱中しました。友人とはスタジオでセッションし、一人では部屋にこもって音色や曲を作っていました。芸術大学では放送を専攻して脚本や絵コンテを書き、その後はアニメーション作品の脚本も担当しました。</p>
+  <p>卒業後は測量業やギター講師、音楽制作、設備のメンテナンス、サービス業、旅行の添乗などを経験しました。40歳を前にIT業界へ移り、通信設備の工事と業務システムの開発に携わるようになりました。打ち合わせから設計、開発、運用保守までを担当し、業務の自動化にも関わってきました。</p>
+  <p>一見するとばらばらな経歴かもしれません。けれど自分の中では同じことを続けてきた感覚があります。音色や場面の流れを組み立てる。現場や旅行の段取りを整える。業務の流れをシステムに置き換える。どれも複雑なものをいったんほどいて、分かる形に組み直す作業だったように思います。ギターを教えるときも、相手がどこでつまずいているかを探し、伝わる説明を考えてきました。</p>
+  <p>ものを作っていて視界が大きく広がったのは、自分で作った曲が音源になったときです。打ち込みと自分のギターで作った骨組みに、専門のメンバーの演奏が加わる。自分では思いつかなかったフレーズや表情が入り、曲が一気に立体的になりました。ヴォーカルが乗ったときには、自分の手を離れて一つの作品として独立したように感じました。</p>
+  <p>自分で作ったものが誰かの手に渡って、自分だけのものではなくなる。そのことに大きな喜びを感じました。</p>
+  <p>シクミラボで作っているものもその延長です。気になる技術を自分の手で試し、動くところまで持っていく。そして使う人に分かりやすい形に整える。途中で迷ったことやうまくいかなかったことも、次に作るための材料だと考えています。</p>
+  <p>公開するのは、その先を見てみたいからです。誰かに使ってもらうことで、思いもよらなかった見方や使い方が生まれることがあります。小さな仕組みが誰かにとって意味のあるものになる。そこにも作ることとはまた別の喜びがあります。</p>
+  <div class="sign">
+    <b>gerupon</b>
+    <p>シクミラボでいろいろな仕組みをつくっている人。<br>猫のもなかと暮らしています。<br>ギターと戦闘機、ビールと魚介類が好き。<br>1970年代生まれ。</p>
+  </div>
+  <div class="reading">
+    <p class="reading-title">シクミラボのジブンガタリ</p>
+    <p>音楽や仕事、ものづくりの経験から、「気になる」「分かる」「試す」について書いています。</p>
+    <p><a href="https://kataru.sikumilab.com/" target="_blank" rel="noopener">考えていることを読む ↗</a></p>
+  </div>
+  </div>
+</div>
+
+<div class="about">
+  <h2>この実験室について</h2>
+  <p>人と向き合って言葉をやりとりする仕事を長くしてきました。相手の話を聞いて理解し、自分の言葉で伝える。当たり前のことですがいつも難しさを感じていました。</p>
+  <p>分かったつもりで話すとどこかで食い違いが生まれます。だから自分で組み立てて確かめる。できることが分かっていれば安心して伝えられます。</p>
+  <p>ここに並んでいるものは誰かに納品するために始めたものではありません。気になったことを自分で確かめるために作ったものです。気になるものがあれば声をかけてください。</p>
+  <p class="mail">hello@sikumilab.com</p>
+</div>
+
+<footer>
+  <p id="last-updated">最終更新：2026/12/06 17:52（日本時間）</p>
+  <p>このサイトは <a href="https://site-base.sikumilab.com/">SITE BASE by SIKUMI LAB</a> を使って運用しています。</p>
+  <p id="build-version"></p>
+  <p>&copy; 2026 SIKUMI LAB</p>
+</footer>
+
+</div>
+
+<div id="lb" role="dialog" aria-modal="true" aria-label="画像の拡大表示">
+  <button class="close" type="button" aria-label="閉じる">&times;</button>
+  <img alt="">
+</div>
+
+<div id="tip" role="status" aria-live="polite">
+  <button class="x" type="button" aria-label="閉じる">&times;</button>
+  <b></b><p></p>
+</div>
+
+<script type="module">
+import { VERSION, formatUpdatedAt, readPublished, publicSections, termIndex } from './base/catalog.mjs?v=20261211-lp-3';
+
+const published = readPublished();
+const SECTIONS = publicSections(published);
+const updated = document.querySelector('#last-updated');
+if (published.updatedAt) updated.textContent = '最終更新：' + formatUpdatedAt(published.updatedAt) + '（日本時間）';
+document.querySelector('#build-version').textContent = '検証版 ' + VERSION;
+
+
+/* ---------- rendering ---------- */
+const PLACEHOLDER = `
+  <svg class="ph" width="34" height="34" viewBox="0 0 64 64" aria-hidden="true">
+    <rect x="17" y="14" width="12" height="36" fill="#FFFFFF"/>
+    <rect x="29" y="38" width="18" height="12" fill="#90A4C0"/>
+  </svg>`;
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+const ASSET_VERSION = VERSION;
+const assetURL = src => src.startsWith('img/') ? `${src}?v=${ASSET_VERSION}` : src;
+
+function cardHTML(item, id){
+  const shot = item.image
+    ? `<img class="${item.wide ? 'wide' : ''}" src="${esc(assetURL(item.image))}" alt="${esc(item.name)}の画面" loading="lazy">`
+    : PLACEHOLDER;
+  const visit = item.url
+    ? `<a class="visit" href="${esc(item.url)}" target="_blank" rel="noopener">開く</a>`
+    : '';
+  const r = item.record;
+  const detail = (label,value) => value ? `<dt>${esc(label)}</dt><dd>${esc(value)}</dd>` : '';
+  const hasDetails = Boolean(r.notice || r.q || r.m || r.w || r.a || item.origin || item.video || item.sub?.length);
+  return `
+  <article class="card" data-app-name="${esc(item.name)}">
+    <div class="top">
+      <div class="shot">${shot}</div>
+      <div class="body">
+        <div class="tagrow">
+          <span class="state ${item.live ? 'on' : 'off'}">${esc(item.state)}</span>
+        </div>
+        <h3>${esc(item.name)}</h3>
+        ${item.formerName ? `<p class="former-name">（旧${esc(item.formerName)}）</p>` : ''}
+        <p class="lede">${esc(item.lede)}</p>
+        <p class="tech">${esc(item.tech)}</p>
+      </div>
+    </div>
+    ${hasDetails ? `<div class="record" id="rec-${id}">
+      ${r.notice ? `<p class="notice">${esc(r.notice)}</p>` : ''}
+      <dl>
+        ${detail('気になったこと',r.q)}
+        ${r.m || item.video ? `<dt>${esc(r.mLabel || 'つくったもの')}</dt><dd>${esc(r.m)}${item.video ? `
+          <figure class="demo-video">
+            <video controls playsinline preload="none" ${item.video.poster ? `poster="${esc(assetURL(item.video.poster))}"` : ''} aria-label="${esc(item.name)}の動画">
+              <source src="${esc(assetURL(item.video.src))}" type="video/mp4">
+              動画を再生できない場合は、<a href="${esc(assetURL(item.video.src))}">MP4を開く</a>からご覧ください。
+            </video>
+            <figcaption>${esc(item.video.caption)}</figcaption>
+          </figure>` : ''}</dd>` : ''}
+        ${detail(r.wLabel || 'ぶつかったこと',r.w)}
+        ${detail(r.aLabel || 'どうしたか',r.a)}
+      </dl>
+      ${item.origin ? `<p class="origin"><b>名前の由来</b>${esc(item.origin)}</p>` : ''}
+      ${(item.sub ? [].concat(item.sub) : []).map(src =>
+        `<img class="sub" src="${esc(assetURL(src))}" alt="${esc(item.name)}の画面" loading="lazy">`).join('')}
+    </div>` : ''}
+    ${hasDetails || visit ? `<div class="actions">
+      ${hasDetails ? `<button class="more" type="button" aria-expanded="false" aria-controls="rec-${id}">記録を読む</button>` : ''}
+      ${visit}
+    </div>` : ''}
+  </article>`;
+}
+
+const main = document.getElementById('works');
+let n = 0;
+main.innerHTML = SECTIONS.map(sec => `
+  <section>
+    <div class="sec-head">
+      <h2>${esc(sec.title)}</h2>
+      <span class="count">${sec.items.length}</span>
+    </div>
+    <p class="sec-note">${esc(sec.note)}</p>
+    <div class="grid">${sec.items.map(it => cardHTML(it, n++)).join('')}</div>
+  </section>`).join('');
+
+const makerBox = document.querySelector('.maker');
+
+/* 開いているものを全部閉じる（記録・つくっている人） */
+function closeAll(){
+  main.querySelectorAll('.record.open').forEach(r => {
+    r.querySelectorAll('video').forEach(video => video.pause());
+    r.classList.remove('open');
+  });
+  main.querySelectorAll('button.more[aria-expanded="true"]').forEach(b => {
+    b.setAttribute('aria-expanded','false');
+    b.textContent = '記録を読む';
+  });
+  if(makerBox){
+    const mb = makerBox.querySelector('.body');
+    const bt = makerBox.querySelector('button.more');
+    if(mb) mb.classList.remove('open');
+    if(bt){ bt.setAttribute('aria-expanded','false'); bt.textContent = '読む'; }
+  }
+}
+
+main.addEventListener('click', e => {
+  const btn = e.target.closest('button.more');
+  if(!btn) return;
+  const rec = document.getElementById(btn.getAttribute('aria-controls'));
+  const willOpen = !rec.classList.contains('open');
+
+  // 開いている記録は常に1つだけにする
+  closeAll();
+
+  if(willOpen){
+    rec.classList.add('open');
+    btn.setAttribute('aria-expanded','true');
+    btn.textContent = '閉じる';
+  }
+});
+
+if(makerBox){
+  makerBox.addEventListener('click', e => {
+    const btn = e.target.closest('button.more');
+    if(!btn) return;
+    const body = makerBox.querySelector('.body');
+    const willOpen = !body.classList.contains('open');
+    closeAll();
+    if(willOpen){
+      body.classList.add('open');
+      btn.setAttribute('aria-expanded','true');
+      btn.textContent = '閉じる';
+    }
+  });
+}
+
+/* -------------------------------------------------------------
+   用語ツールチップ
+   TERMS に足すだけで、ページ全体の本文に自動で反映されます。
+   BLOCK は「その語の中では反応させたくない」長い語を書きます。
+   （例: "AI-OCR" を入れておくと、その中の "OCR" は光りません）
+   ------------------------------------------------------------- */
+const {definitions:TERMS,disabled:BLOCK} = termIndex(published.terms);
+
+// 掲載作品を辞書にも登録する。別名も同じ作品として扱う。
+const APP_NAMES = Object.create(null);
+const APP_ALIASES = {
+  "ROOT NOTES": "ルート・ノーツ",
+  "ROOT NOTES（ルート・ノーツ）": "ルート・ノーツ",
+  "twist": "TWIST VECTOR",
+  "twist（仮称）": "TWIST VECTOR",
+  "QUIZ BASE": "QUIZ BASE by SIKUMI LAB",
+  "AIリテラシー検定": "QUIZ BASE by SIKUMI LAB",
+  "姓名判断": "姓名診断",
+  "旅行計画支援アプリ": "旅行プラン作成支援ツール",
+  "旅行プラン作成支援アプリ": "旅行プラン作成支援ツール",
+  "GPS連携ゲーム": "GPS連携ゲーム＋管理画面",
+  "株価アプリ": "株価ポートフォリオアプリ",
+  "株価ポートフォリオ": "株価ポートフォリオアプリ",
+  "リズムゲーム": "リズムゲーム beat-poc / battle-poc",
+  "beat-poc": "リズムゲーム beat-poc / battle-poc",
+  "battle-poc": "リズムゲーム beat-poc / battle-poc",
+  "AmazingMaze": "AmazingMaze（仮称）",
+  "Web Audio APIの学習ノート": "Web Audio API の学習ノート",
+  "思考の起動補助ゲーム": "思考の起動補助ゲーム（仮称）"
+};
+const APP_ITEMS = SECTIONS.flatMap(section => section.items);
+for (const item of APP_ITEMS) {
+  TERMS[item.name] ??= item.lede;
+  APP_NAMES[item.name] = item.name;
+  if (item.sourceName && item.sourceName !== item.name) {
+    TERMS[item.sourceName] ??= item.lede;
+    APP_NAMES[item.sourceName] = item.name;
+  }
+}
+for (const [alias, name] of Object.entries(APP_ALIASES)) {
+  const item = APP_ITEMS.find(item => item.name === name || item.sourceName === name);
+  if (!item) continue;
+  TERMS[alias] ??= item.lede;
+  APP_NAMES[alias] = item.name;
+}
+function isOwnAppTerm(word, articleName) {
+  return Boolean(articleName && APP_NAMES[word] === articleName);
+}
+for (const name of ["ピタリズム", "メモリズム", "イロドリズム", "ジントリズム", "デリバリズム", "モノガタリズム", "サエズリズム"]) {
+  APP_NAMES[name] = "コエキット";
+}
+for (const word of BLOCK) delete TERMS[word];
+
+(function(){
+  const keys = Object.keys(TERMS).concat(BLOCK)
+    .sort((a,b) => b.length - a.length)
+    .map(k => k.replace(/[.*+?^${}()|[\]\\-]/g,'\\$&'));
+  if(!keys.length) return;
+  const re = new RegExp('(' + keys.join('|') + ')','g');
+  const SKIP = new Set(['SCRIPT','STYLE','BUTTON','A','CODE','H1','H2','H3']);
+
+  function markup(root){
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode(n){
+        if(!n.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+        for(let p = n.parentElement; p && p !== root.parentElement; p = p.parentElement){
+          if(SKIP.has(p.tagName) || p.classList.contains('term')) return NodeFilter.FILTER_REJECT;
+        }
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    const targets = [];
+    let n; while((n = walker.nextNode())) { re.lastIndex = 0; if(re.test(n.nodeValue)) targets.push(n); }
+
+    for(const node of targets){
+      const articleName = node.parentElement.closest('.card')?.dataset.appName;
+      const frag = document.createDocumentFragment();
+      let last = 0; re.lastIndex = 0; let m;
+      while((m = re.exec(node.nodeValue))){
+        const word = m[1];
+        if(m.index > last) frag.appendChild(document.createTextNode(node.nodeValue.slice(last, m.index)));
+        if(TERMS[word] && !isOwnAppTerm(word, articleName)){
+          const b = document.createElement('button');
+          b.type = 'button'; b.className = 'term';
+          b.dataset.term = word; b.dataset.def = TERMS[word];
+          b.setAttribute('aria-label', word + 'の説明を見る');
+          b.textContent = word;
+          frag.appendChild(b);
+        } else {
+          frag.appendChild(document.createTextNode(word));
+        }
+        last = m.index + word.length;
+      }
+      if(last < node.nodeValue.length) frag.appendChild(document.createTextNode(node.nodeValue.slice(last)));
+      node.parentNode.replaceChild(frag, node);
+    }
+  }
+
+  ['.hero','#works','.learn','.maker','.about'].forEach(sel => {
+    const el = document.querySelector(sel); if(el) markup(el);
+  });
+
+  const tip = document.getElementById('tip');
+  const tipTitle = tip.querySelector('b');
+  const tipBody  = tip.querySelector('p');
+  let current = null;
+
+  function show(btn){
+    if(current) current.removeAttribute('aria-describedby');
+    tipTitle.textContent = btn.dataset.term;
+    tipBody.textContent  = btn.dataset.def;
+    tip.classList.add('show');
+    btn.setAttribute('aria-describedby','tip');
+    current = btn;
+  }
+  function hide(){ tip.classList.remove('show'); current?.removeAttribute('aria-describedby'); current = null; }
+
+  document.addEventListener('click', e => {
+    const btn = e.target.closest('.term');
+    if(btn){
+      (current === btn) ? hide() : show(btn);
+      return;
+    }
+    if(!e.target.closest('#tip')) hide();
+  });
+  tip.querySelector('.x').addEventListener('click', hide);
+  document.addEventListener('keydown', e => { if(e.key === 'Escape') hide(); });
+})();
+
+
+
+/* -------------------------------------------------------------
+   カードの外をクリック・タップしたら、開いている記録を閉じる
+   ------------------------------------------------------------- */
+document.addEventListener('click', e => {
+  const lb = document.getElementById('lb');
+  if(lb && lb.classList.contains('show')) return;      // 拡大表示中は何もしない
+  if(e.target.closest('button.more')) return;          // 開閉ボタンはアコーディオン側に任せる
+  if(e.target.closest('#tip')) return;                 // 用語パネル内は対象外
+
+  const openMaker = makerBox && makerBox.querySelector('.body.open');
+  if(openMaker){
+    if(makerBox.contains(e.target)) return;             // 同じセクションの中なら開いたまま
+    closeAll();
+    return;
+  }
+
+  const openRec = main.querySelector('.record.open');
+  if(!openRec) return;
+  const ownCard = openRec.closest('.card');
+  if(ownCard && ownCard.contains(e.target)) return;    // 同じカードの中なら開いたまま
+
+  closeAll();
+});
+
+/* -------------------------------------------------------------
+   画像の拡大表示
+   ------------------------------------------------------------- */
+(function(){
+  const lb    = document.getElementById('lb');
+  const lbImg = lb.querySelector('img');
+
+  function open(src, alt){
+    lbImg.src = src;
+    lbImg.alt = alt || '';
+    lb.classList.add('show');
+    document.body.classList.add('lb-open');
+    lb.querySelector('.close').focus();
+  }
+  function close(){
+    lb.classList.remove('show');
+    document.body.classList.remove('lb-open');
+    lbImg.removeAttribute('src');
+  }
+
+  document.addEventListener('click', e => {
+    const img = e.target.closest('.shot img, .record .sub');
+    if(img){ open(img.currentSrc || img.src, img.alt); return; }
+    if(lb.classList.contains('show') && e.target !== lbImg) close();
+  });
+  document.addEventListener('keydown', e => {
+    if(e.key === 'Escape' && lb.classList.contains('show')) close();
+  });
+})();
+</script>
+
+</body>
+</html>

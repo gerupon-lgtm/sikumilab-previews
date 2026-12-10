@@ -1,0 +1,157 @@
+// © 2026 SIKUMI LAB — SITE BASE
+import { INITIAL_CATALOG } from './initial-catalog.mjs?v=20261211-lp-3';
+import { INITIAL_TERMS } from './initial-terms.mjs?v=20261211-lp-3';
+
+export const VERSION = '20261211-lp-3';
+export const STORAGE_KEY = 'sikumilab-lp-site-base-catalog-v1';
+const format = new Intl.DateTimeFormat('ja-JP', {
+  timeZone: 'Asia/Tokyo', dateStyle: 'short', timeStyle: 'short', hourCycle: 'h23'
+});
+export const formatUpdatedAt = time => format.format(new Date(time));
+
+function snapshot() {
+  return { revision: 'initial', updatedAt: null, sections: structuredClone(INITIAL_CATALOG), terms: structuredClone(INITIAL_TERMS) };
+}
+
+export function readWorkspace(storage = localStorage) {
+  const raw = storage.getItem(STORAGE_KEY);
+  if (raw === null) return { published: snapshot(), work: null };
+  const workspace = JSON.parse(raw);
+  if (!Array.isArray(workspace?.published?.sections) || !workspace.published.revision ||
+      (workspace.work && (!Array.isArray(workspace.work.sections) || !workspace.work.baseRevision))) {
+    throw new Error('保存データを読み込めませんでした。');
+  }
+  workspace.published.terms ??= structuredClone(INITIAL_TERMS);
+  if (workspace.work) workspace.work.terms ??= workspace.published.terms;
+  return workspace;
+}
+
+export function readPublished(storage) {
+  try { return readWorkspace(storage).published; }
+  catch { return snapshot(); }
+}
+
+export function publicSections({ sections }) {
+  return sections.map(section => ({ ...section, items: section.items.filter(item => !item.hidden) }));
+}
+
+export function stageSections(workspace, sections, storage = localStorage) {
+  return stage(workspace,sections,workspace.work?.terms ?? workspace.published.terms,storage);
+}
+
+export function stageTerms(workspace, terms, storage = localStorage) {
+  return stage(workspace,workspace.work?.sections ?? workspace.published.sections,terms,storage);
+}
+
+export function discardWork(workspace,storage = localStorage) {
+  return stage(workspace,workspace.published.sections,workspace.published.terms,storage);
+}
+
+function stage(workspace,sections,terms,storage) {
+  checkCurrent(workspace, storage);
+  const same = JSON.stringify(workspace.published.sections) === JSON.stringify(sections) &&
+    JSON.stringify(workspace.published.terms) === JSON.stringify(terms);
+  const work = same ? null : { baseRevision: workspace.work?.baseRevision ?? workspace.published.revision, sections, terms };
+  return writeWorkspace({ published: workspace.published, work },storage);
+}
+
+export function applyWork(workspace, storage = localStorage) {
+  checkCurrent(workspace, storage);
+  if (!workspace.work || workspace.work.baseRevision !== workspace.published.revision) {
+    throw new Error('確定できる作業がありません。');
+  }
+  const published = { revision: crypto.randomUUID(), updatedAt: new Date().toISOString(), sections: workspace.work.sections, terms: workspace.work.terms };
+  return writeWorkspace({ published, work: null },storage);
+}
+
+export function describeWork(workspace) {
+  const {published,work}=workspace;
+  const changes=changeSummary(published.sections,work.sections);
+  const before=new Map(published.terms.map(row=>[row.word,row]));
+  const after=new Map(work.terms.map(row=>[row.word,row]));
+  for (const [word,row] of after) {
+    const old=before.get(word), enabled=row.enabled!==false, details=[];
+    if (!old) details.push(`追加（${enabled ? '有効' : '無効'}） · ${row.description}`);
+    else {
+      if ((old.enabled!==false)!==enabled) details.push(enabled ? '有効にする' : '無効にする');
+      if (old.description!==row.description) details.push(`変更前 · ${old.description}`,`変更後 · ${row.description}`);
+    }
+    if(details.length) changes.push({name:`用語 · ${word}`,details});
+  }
+  for (const [word] of before) if (!after.has(word)) changes.push({name:`用語 · ${word}`,details:['削除']});
+  return changes;
+}
+
+export function termIndex(rows) {
+  const definitions=Object.create(null);
+  const disabled=[];
+  for (const row of rows) {
+    if(row.enabled===false) disabled.push(row.word);
+    else definitions[row.word]=row.description;
+  }
+  return {definitions,disabled};
+}
+
+function writeWorkspace(next,storage) {
+  storage.setItem(STORAGE_KEY, JSON.stringify(next));
+  return next;
+}
+
+function checkCurrent(workspace,storage) {
+  const saved = readWorkspace(storage);
+  if (saved.published.revision !== workspace.published.revision ||
+      JSON.stringify(saved.work) !== JSON.stringify(workspace.work)) {
+    throw new Error('別の画面で作業が更新されました。入力を控え、再読み込みしてください。');
+  }
+}
+
+export function webUrl(input, label, secure = false) {
+  const value = input.trim();
+  if (!value) return null;
+  let url;
+  try { url = new URL(value); } catch { throw new Error(`${label}はURLを入力してください。`); }
+  if (!(secure ? ['https:'] : ['https:', 'http:']).includes(url.protocol) || url.username || url.password) {
+    throw new Error(`${label}は${secure ? 'HTTPS' : 'HTTPまたはHTTPS'}のURLを入力してください。`);
+  }
+  return value;
+}
+
+export function mediaPath(input, label) {
+  const value = input.trim();
+  if (/^img\/[a-zA-Z0-9_./-]+$/.test(value) && value.split('/').every(part => part && part !== '.' && part !== '..')) return value;
+  return webUrl(value,label,true);
+}
+
+export function changeSummary(before, after) {
+  const entries = sections => new Map(sections.flatMap(section => section.items.map((item,index) =>
+    [item.id, { item, section: section.title, index }])));
+  const prior = entries(before), next = entries(after);
+  const changes = [];
+  for (const [id, entry] of next) {
+    const old = prior.get(id);
+    const { item, section, index } = entry;
+    if (!old) { changes.push({ name:item.name, details:[`追加 · ${section}の${index+1}番目`, ...(item.hidden ? ['非表示'] : [])] }); continue; }
+    const details = [];
+    if (section !== old.section) details.push(`分類 · ${old.section} → ${section}`);
+    if (item.name !== old.item.name) details.push(`作品名 · ${old.item.name} → ${item.name}`);
+    if (Boolean(item.hidden) !== Boolean(old.item.hidden)) details.push(item.hidden ? '非表示にする' : '再表示する');
+    if (item.state !== old.item.state) details.push(`状態 · ${old.item.state} → ${item.state}`);
+    if (item.url !== old.item.url) details.push(`作品URL · ${old.item.url || 'なし'} → ${item.url || 'なし'}`);
+    for (const [keys,label] of [
+      [['live'], '状態ラベルの強調'], [['lede','tech','formerName','origin'], '紹介・補足'],
+      [['record'], '制作の経緯'], [['image','sub','wide'], '画像'], [['video'], '動画']
+    ]) {
+      if (keys.some(key => JSON.stringify(item[key]) !== JSON.stringify(old.item[key]))) details.push(`${label}を変更`);
+    }
+    if (details.length) changes.push({ name:item.name, details });
+  }
+  for (const section of after) {
+    const old = before.find(x=>x.id===section.id);
+    const currentIds = new Set(section.items.map(item=>item.id));
+    const oldIds = new Set(old.items.map(item=>item.id));
+    const oldOrder = old.items.filter(item=>currentIds.has(item.id));
+    const order = section.items.filter(item=>oldIds.has(item.id));
+    if (oldOrder.some((item,i)=>item.id!==order[i]?.id)) changes.push({ name:section.title, details:[`表示順 · ${order.map(item=>item.name).join(' → ')}`] });
+  }
+  return changes;
+}

@@ -1,0 +1,47 @@
+<!doctype html>
+<!-- © 2026 SIKUMI LAB -->
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>用語マスタ | シクミラボ</title>
+  <link rel="icon" href="favicon.svg?v=20261211-lp-3" type="image/svg+xml">
+  <link rel="stylesheet" href="base/admin.css?v=20261211-lp-3">
+  <script type="module" src="base/terms.mjs?v=20261211-lp-3"></script>
+</head>
+<body>
+  <header class="mast"><div class="wrap actions"><div class="brand">SITE BASE <small>by SIKUMI LAB</small></div><nav class="actions" aria-label="設定メニュー"><a href="admin.html">制作記録の編集</a><a href="./" target="_blank" rel="noopener">LPの表示 ↗</a></nav></div></header>
+  <main class="wrap">
+    <h1>用語マスタ</h1>
+    <p class="muted">確定した用語は、LPの本文でクリック・タップすると説明が開きます。</p>
+    <section class="work" aria-label="作業一覧">
+      <div><strong id="work-title">読み込み中</strong></div>
+      <div class="actions"><button id="review" class="primary" disabled>変更内容を確認</button><button id="discard" disabled>未反映の変更を取り消す</button></div>
+    </section>
+    <p id="message" role="status" aria-live="polite"></p>
+    <div class="heading"><label>用語を絞り込む<input id="search" type="search" autocomplete="off"></label><button class="primary" id="add" disabled>＋ 用語を追加</button></div>
+    <p id="term-count" class="muted"></p>
+    <ul id="terms" class="terms-list" aria-label="用語一覧"></ul>
+  </main>
+  <dialog id="editor" aria-labelledby="editor-title">
+    <form id="editor-form">
+      <header><h2 id="editor-title">用語を編集</h2><button type="button" data-close>閉じる</button></header>
+      <div class="dialog-body fields">
+        <label class="field"><span>検索用ワード</span><input name="word" maxlength="120" required></label>
+        <label class="field"><span>説明文</span><textarea name="description" maxlength="2000" rows="5" required></textarea></label>
+        <label>有効／無効<select name="enabled"><option value="yes">有効</option><option value="no">無効</option></select></label>
+      </div>
+      <footer><p id="editor-error" role="alert"></p><button class="primary" type="submit">作業一覧へ追加</button></footer>
+    </form>
+  </dialog>
+  <dialog id="confirmation" aria-labelledby="confirm-title">
+    <form>
+      <header><h2 id="confirm-title">変更内容を確認</h2><button type="button" data-close>閉じる</button></header>
+      <div id="changes" class="dialog-body"></div>
+      <footer><p id="confirm-error" role="alert"></p><button class="primary" id="confirm" type="submit">確定・まとめて反映</button></footer>
+    </form>
+  </dialog>
+  <footer class="wrap foot"><span id="build-version"></span><span>© 2026 SIKUMI LAB</span></footer>
+</body>
+</html>

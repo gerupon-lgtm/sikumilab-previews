@@ -1,0 +1,43 @@
+<!doctype html>
+<!-- © 2026 SIKUMI LAB -->
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>制作記録の編集 | シクミラボ</title>
+  <link rel="icon" href="favicon.svg?v=20261211-lp-3" type="image/svg+xml">
+  <link rel="stylesheet" href="base/admin.css?v=20261211-lp-3">
+  <script type="module" src="base/admin.mjs?v=20261211-lp-3"></script>
+</head>
+<body>
+  <header class="mast"><div class="wrap actions"><div class="brand">SITE BASE <small>by SIKUMI LAB</small></div><nav class="actions" aria-label="設定メニュー"><a href="terms.html">用語マスタ</a><a href="./" target="_blank" rel="noopener">LPの表示 ↗</a></nav></div></header>
+  <main class="wrap">
+    <h1>制作記録の編集</h1>
+    <p class="muted">この検証版の編集結果は、同じブラウザで確認できます。</p>
+    <section class="work" aria-label="作業一覧">
+      <div><strong id="work-title">読み込み中</strong><p>編集を作業一覧にまとめ、確認してから反映します。</p></div>
+      <div class="actions"><button id="review" class="primary" disabled>変更内容を確認</button><button id="discard" disabled>未反映の変更を取り消す</button></div>
+    </section>
+    <p id="message" role="status" aria-live="polite"></p>
+    <div class="heading"><label>分類<select id="category" disabled></select></label><button class="primary" id="add" disabled>＋ 作品を追加</button></div>
+    <p class="muted">行の長押し、または↑↓で表示順を変更できます。</p>
+    <div id="catalog" role="list" aria-label="制作記録"></div>
+  </main>
+  <dialog id="editor" aria-labelledby="editor-title">
+    <form id="editor-form">
+      <header><h2 id="editor-title">制作記録を編集</h2><button type="button" data-close>閉じる</button></header>
+      <div id="fields" class="dialog-body"></div>
+      <footer><p id="editor-error" role="alert"></p><button class="primary" type="submit">作業一覧へ追加</button></footer>
+    </form>
+  </dialog>
+  <dialog id="confirmation" aria-labelledby="confirm-title">
+    <form>
+      <header><h2 id="confirm-title">変更内容を確認</h2><button type="button" data-close>閉じる</button></header>
+      <div id="changes" class="dialog-body"></div>
+      <footer><p id="confirm-error" role="alert"></p><button class="primary" id="confirm" type="submit">確定・まとめて反映</button></footer>
+    </form>
+  </dialog>
+  <footer class="wrap foot"><span id="build-version"></span><span>© 2026 SIKUMI LAB</span></footer>
+</body>
+</html>
