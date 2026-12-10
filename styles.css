@@ -39,3 +39,12 @@ h2 { margin: 0; font-size: 1.35rem; }
 a:focus-visible { outline: 3px solid #4179be; outline-offset: 3px; }
 .brand:focus-visible { outline-color: white; }
 footer { display: flex; flex-wrap: wrap; gap: .4rem 1.25rem; padding-block: 1rem 2rem; color: var(--muted); font-size: .85rem; }
+.comparison-intro { color: var(--muted); margin: 0; }
+.comparison-nav { margin-block: 1rem 1.5rem; }
+.comparison-list { display: grid; gap: 1.25rem; }
+.comparison-item { scroll-margin-top: 1rem; }
+.comparison-item h2 { margin-bottom: .35rem; }
+.comparison-item p { margin: 0 0 .85rem; }
+.design-image { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: .35rem; }
+.design-link { display: block; color: var(--navy); border-radius: .35rem; }
+.design-link > span { display: inline-flex; align-items: center; min-height: 44px; }
