@@ -4,7 +4,7 @@ GitHub Pagesで確認する表示・操作見本を、案件ごとのフォル�
 
 | 案件 | 配信フォルダ | 検証版 |
 | --- | --- | --- |
-| シクミラボLP / SITE BASE | `sikumilab-lp/` | `20261211-lp-6` |
-| シクミラボLP / トップのデザイン比較 | `sikumilab-lp/designs.html` | `20261211-previews-7` |
+| シクミラボLP / SITE BASE | `sikumilab-lp/` | `20261211-lp-7` |
+| シクミラボLP / トップのデザイン比較 | `sikumilab-lp/designs.html` | `20261211-previews-8` |
 
 案件を追加したら、配信に必要なファイルを新しいフォルダへ置き、トップの一覧へリンクを追加します。ブラウザ内に変更を保存する見本は、案件ごとに固有の保存名を使います。

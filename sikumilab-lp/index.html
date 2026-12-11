@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>シクミラボ SIKUMI LAB — 動くところまで、やってみる。</title>
 <meta name="description" content="気になったことを手を動かして確かめる、個人の研究室。つくったもの、止まったもの、これからのものの記録。">
-<link rel="icon" href="favicon.svg?v=20261211-lp-6" type="image/svg+xml">
+<link rel="icon" href="favicon.svg?v=20261211-lp-7" type="image/svg+xml">
 <style>
 :root{
   --navy:#112a3e;
@@ -37,9 +37,23 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--navy-lift);outline-
 .header-row{display:flex;align-items:center;justify-content:space-between;gap:8px 24px;min-height:72px;padding-block:7px}
 .brand{display:inline-flex;align-items:center;gap:11px;color:var(--navy);text-decoration:none;font-size:clamp(1.25rem,2.7vw,2.45rem);font-weight:900;line-height:1.05;white-space:nowrap}
 .brand img{display:block;width:clamp(30px,3.6vw,44px);height:auto}
-.site-nav{display:flex;gap:clamp(16px,3vw,42px)}
-.site-nav a{display:inline-flex;align-items:center;min-height:44px;color:var(--navy);font-size:clamp(.9375rem,1.45vw,1.16rem);font-weight:750;text-decoration:none;white-space:nowrap}
-.site-nav a:hover{text-decoration:underline;text-underline-offset:.3em}
+.site-nav,.work-quick-links{display:flex;align-items:center;gap:clamp(16px,2vw,28px)}
+.site-nav a,.work-nav summary{display:inline-flex;align-items:center;min-height:44px;color:var(--navy);font-size:clamp(.9375rem,1.35vw,1.12rem);font-weight:750;text-decoration:none;white-space:nowrap}
+.site-nav a:hover,.work-nav summary:hover{text-decoration:underline;text-underline-offset:.3em}
+.work-nav{position:relative}
+.work-nav summary{gap:8px;list-style:none;cursor:pointer}
+.work-nav summary::-webkit-details-marker{display:none}
+.work-nav summary:focus-visible{outline:2px solid var(--navy-lift);outline-offset:3px}
+.work-nav summary::after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
+.work-nav[open] summary::after{transform:translateY(2px) rotate(225deg)}
+.work-nav-panel{
+  position:absolute;inset:100% 0 auto auto;width:min(22rem,calc(100vw - 32px));max-height:calc(100dvh - 105px);
+  padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--surface);box-shadow:0 8px 24px #112a3e24;
+  overflow:auto;overscroll-behavior:contain;
+}
+.work-nav-panel a{display:flex;padding:5px 10px;border-radius:4px;white-space:normal}
+.work-nav-panel a:hover{background:#f4f7fa}
+.site-nav .maker-mobile,.work-nav-label-mobile{display:none}
 
 /* ---- hero ---- */
 .hero{
@@ -65,11 +79,15 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--navy-lift);outline-
   .hero-link{margin-top:14px}
   .hero-photo{aspect-ratio:1.9;max-height:320px}
 }
-@media(max-width:480px){
+@media(max-width:660px){
   html{scroll-padding-top:106px}
   .header-row{flex-wrap:wrap;gap:0 14px;padding-block:8px 0}
   .brand{min-height:36px}
-  .site-nav{width:100%;gap:24px}
+  .site-nav,.work-quick-links{gap:clamp(10px,3vw,20px)}
+  .site-nav{width:100%;justify-content:space-between}
+  .site-nav .maker-desktop,.work-nav-label-desktop{display:none}
+  .work-nav-label-mobile{display:inline}
+  .site-nav .maker-mobile{display:flex;border-top:1px solid var(--line-soft);border-radius:0}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
@@ -264,12 +282,19 @@ body.lb-open{overflow:hidden}
 <header class="site-header">
   <div class="wrap header-row">
     <a class="brand" href="#top" aria-label="SIKUMI LAB トップ">
-      <img src="favicon.svg?v=20261211-lp-6" width="44" height="44" alt="">
+      <img src="favicon.svg?v=20261211-lp-7" width="44" height="44" alt="">
       SIKUMI LAB
     </a>
     <nav class="site-nav" aria-label="ページ内メニュー">
-      <a href="#works">制作記録</a>
-      <a href="#maker">つくっている人</a>
+      <div class="work-quick-links"></div>
+      <details class="work-nav">
+        <summary><span class="work-nav-label-desktop">制作記録</span><span class="work-nav-label-mobile">メニュー</span></summary>
+        <div class="work-nav-panel">
+          <div id="work-nav-links"></div>
+          <a class="maker-mobile" href="#maker">つくっている人</a>
+        </div>
+      </details>
+      <a class="maker-desktop" href="#maker">つくっている人</a>
     </nav>
   </div>
 </header>
@@ -282,7 +307,7 @@ body.lb-open{overflow:hidden}
     <p>ここは個人の実験室です。</p>
     <a class="hero-link" href="#works">制作記録を見る <span aria-hidden="true">›</span></a>
   </div>
-  <img class="hero-photo" src="img/hero-notebook.webp?v=20261211-lp-6" width="1536" height="1024" alt="" fetchpriority="high">
+  <img class="hero-photo" src="img/hero-notebook.webp?v=20261211-lp-7" width="1536" height="1024" alt="" fetchpriority="high">
 </section>
 
 <div id="works"></div>
@@ -354,7 +379,7 @@ body.lb-open{overflow:hidden}
 </div>
 
 <script type="module">
-import { VERSION, DEFAULT_HERO_IMAGE, formatUpdatedAt, readPublished, publicSections, termIndex } from './base/catalog.mjs?v=20261211-lp-6';
+import { VERSION, DEFAULT_HERO_IMAGE, formatUpdatedAt, readPublished, publicSections, termIndex } from './base/catalog.mjs?v=20261211-lp-7';
 
 const published = readPublished();
 const SECTIONS = publicSections(published);
@@ -436,7 +461,7 @@ main.addEventListener('error', event => {
 }, true);
 let n = 0;
 main.innerHTML = SECTIONS.map(sec => `
-  <section>
+  <section id="works-${esc(sec.id)}" tabindex="-1">
     <div class="sec-head">
       <h2>${esc(sec.title)}</h2>
       <span class="count">${sec.items.length}</span>
@@ -444,6 +469,25 @@ main.innerHTML = SECTIONS.map(sec => `
     <p class="sec-note">${esc(sec.note)}</p>
     <div class="grid">${sec.items.map(it => cardHTML(it, n++)).join('')}</div>
   </section>`).join('');
+
+const sectionLink = sec => `<a href="#works-${esc(sec.id)}">${esc(sec.title)}</a>`;
+document.querySelector('.work-quick-links').innerHTML = SECTIONS
+  .filter(sec => sec.id === 'playable' || sec.id === 'upcoming').map(sectionLink).join('');
+document.getElementById('work-nav-links').innerHTML = SECTIONS.map(sectionLink).join('');
+
+const workNav = document.querySelector('.work-nav');
+const workNavSummary = workNav.querySelector('summary');
+document.addEventListener('click', event => {
+  if (event.target.closest('.work-nav-panel a') || !workNav.contains(event.target)) workNav.open = false;
+});
+document.addEventListener('keydown', event => {
+  if (event.key !== 'Escape' || !workNav.open) return;
+  workNav.open = false;
+  workNavSummary.focus();
+});
+if (location.hash.startsWith('#works-')) {
+  document.getElementById(location.hash.slice(1))?.scrollIntoView({behavior:'instant'});
+}
 
 const makerBox = document.querySelector('.maker');
 
