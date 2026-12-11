@@ -1,6 +1,6 @@
 // © 2026 SIKUMI LAB — SITE BASE
-import { VERSION, DEFAULT_HERO_IMAGE, readWorkspace, stageSections, stageHeroImage, applyWork, discardWork, describeWork, webUrl, mediaPath } from './catalog.mjs?v=20261211-lp-4';
-import { attachReorder } from './reorder.mjs?v=20261211-lp-4';
+import { VERSION, DEFAULT_HERO_IMAGE, readWorkspace, stageSections, stageHeroImage, applyWork, discardWork, describeWork, webUrl, mediaPath } from './catalog.mjs?v=20261211-lp-5';
+import { attachReorder } from './reorder.mjs?v=20261211-lp-5';
 
 const get = id => document.getElementById(id);
 const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({
@@ -93,7 +93,7 @@ function openEditor(item) {
   <details><summary>画像と動画</summary><div class="fields">
     <p class="muted">保存済みの img/ のパス、または HTTPS のURLを入力します。</p>
     ${field('image','代表画像（任意）',old.image,{limit:2000})}
-    ${checkbox('wide','横長の画像向け表示を使う',old.wide)}
+    <p class="muted">作品カードでは縦横比を保って全体を表示します。</p>
     ${field('sub','詳細の画像（1行に1件）',[].concat(old.sub ?? []).join('\n'),long)}
     ${field('video','MP4動画（任意）',video.src,{limit:2000})}
     ${field('poster','動画のサムネイル',video.poster,{limit:2000})}
@@ -120,7 +120,6 @@ function saveEditor(event) {
       live:form.has('live'), url:webUrl(value('url'),'作品URL'), image:mediaPath(value('image'),'代表画像') };
     if (old.sourceName || (old.name && old.name!==name)) item.sourceName=old.sourceName ?? old.name;
     optional(item,'hidden',form.has('hidden'));
-    optional(item,'wide',form.has('wide'));
     optional(item,'formerName',value('formerName'));
     optional(item,'origin',value('origin'));
     const extra=value('sub').split(/\r?\n/).map(line=>mediaPath(line,'詳細の画像')).filter(Boolean);

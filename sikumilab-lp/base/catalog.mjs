@@ -1,8 +1,8 @@
 // © 2026 SIKUMI LAB — SITE BASE
-import { INITIAL_CATALOG } from './initial-catalog.mjs?v=20261211-lp-4';
-import { INITIAL_TERMS } from './initial-terms.mjs?v=20261211-lp-4';
+import { INITIAL_CATALOG } from './initial-catalog.mjs?v=20261211-lp-5';
+import { INITIAL_TERMS } from './initial-terms.mjs?v=20261211-lp-5';
 
-export const VERSION = '20261211-lp-4';
+export const VERSION = '20261211-lp-5';
 export const STORAGE_KEY = 'sikumilab-lp-site-base-catalog-v1';
 export const DEFAULT_HERO_IMAGE = 'img/hero-notebook.webp';
 const format = new Intl.DateTimeFormat('ja-JP', {

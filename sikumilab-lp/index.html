@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>シクミラボ SIKUMI LAB — 動くところまで、やってみる。</title>
 <meta name="description" content="気になったことを手を動かして確かめる、個人の研究室。つくったもの、止まったもの、これからのものの記録。">
-<link rel="icon" href="favicon.svg?v=20261211-lp-4" type="image/svg+xml">
+<link rel="icon" href="favicon.svg?v=20261211-lp-5" type="image/svg+xml">
 <style>
 :root{
   --navy:#112a3e;
@@ -93,16 +93,21 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--navy-lift);outline-
 }
 .top{display:grid;gap:12px;padding:12px 12px 10px}
 .shot{
-  width:100%;min-width:0;aspect-ratio:16/9;align-self:start;
-  background:#edf3f7;border-radius:3px;overflow:hidden;
+  position:relative;display:block;width:100%;min-width:0;aspect-ratio:3/2;align-self:start;
+  padding:6px;border:1px solid var(--line-soft);border-radius:4px;background:#f4f7fa;
+  overflow:hidden;cursor:zoom-in;
 }
-.shot img{width:100%;height:100%;object-fit:cover;object-position:center;display:block}
-.shot img.wide{object-fit:contain}
+.shot img{width:100%;height:100%;object-fit:contain;object-position:center;display:block}
+.shot-zoom{
+  position:absolute;right:5px;bottom:5px;width:24px;height:24px;display:grid;place-items:center;
+  border:1px solid var(--line);border-radius:4px;background:var(--surface);color:var(--navy);
+  font:700 1rem/1 var(--sans);
+}
 .card:not(:has(.shot)){align-self:start}
 .top .shot{order:-1}
 @media(max-width:580px){
   .top:has(.shot){grid-template-columns:minmax(0,1fr) clamp(76px,24vw,114px)}
-  .top .shot{order:0;aspect-ratio:4/3}
+  .top .shot{order:0;aspect-ratio:1;padding:3px}
 }
 
 .body{flex:1;min-width:0}
@@ -230,7 +235,7 @@ footer p{font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(-
 @media(prefers-reduced-motion:reduce){#tip{transition:none}}
 
 /* ---- lightbox ---- */
-.shot img,.record .sub{cursor:zoom-in}
+.record .sub{cursor:zoom-in}
 #lb{
   position:fixed;inset:0;z-index:80;display:none;
   align-items:center;justify-content:center;
@@ -258,7 +263,7 @@ body.lb-open{overflow:hidden}
 <header class="site-header">
   <div class="wrap header-row">
     <a class="brand" href="#top" aria-label="SIKUMI LAB トップ">
-      <img src="favicon.svg?v=20261211-lp-4" width="44" height="44" alt="">
+      <img src="favicon.svg?v=20261211-lp-5" width="44" height="44" alt="">
       SIKUMI LAB
     </a>
     <nav class="site-nav" aria-label="ページ内メニュー">
@@ -276,7 +281,7 @@ body.lb-open{overflow:hidden}
     <p>ここは個人の実験室です。</p>
     <a class="hero-link" href="#works">制作記録を見る <span aria-hidden="true">›</span></a>
   </div>
-  <img class="hero-photo" src="img/hero-notebook.webp?v=20261211-lp-4" width="1536" height="1024" alt="" fetchpriority="high">
+  <img class="hero-photo" src="img/hero-notebook.webp?v=20261211-lp-5" width="1536" height="1024" alt="" fetchpriority="high">
 </section>
 
 <div id="works"></div>
@@ -348,7 +353,7 @@ body.lb-open{overflow:hidden}
 </div>
 
 <script type="module">
-import { VERSION, DEFAULT_HERO_IMAGE, formatUpdatedAt, readPublished, publicSections, termIndex } from './base/catalog.mjs?v=20261211-lp-4';
+import { VERSION, DEFAULT_HERO_IMAGE, formatUpdatedAt, readPublished, publicSections, termIndex } from './base/catalog.mjs?v=20261211-lp-5';
 
 const published = readPublished();
 const SECTIONS = publicSections(published);
@@ -370,7 +375,10 @@ if (published.heroImage !== DEFAULT_HERO_IMAGE) {
 
 function cardHTML(item, id){
   const shot = item.image
-    ? `<div class="shot"><img class="${item.wide ? 'wide' : ''}" src="${esc(assetURL(item.image))}" alt="${esc(item.name)}の画面" loading="lazy"></div>`
+    ? `<button class="shot" type="button" aria-label="${esc(item.name)}の画面を拡大">
+        <img src="${esc(assetURL(item.image))}" alt="${esc(item.name)}の画面" loading="lazy">
+        <span class="shot-zoom" aria-hidden="true">+</span>
+      </button>`
     : '';
   const visit = item.url
     ? `<a class="visit" href="${esc(item.url)}" target="_blank" rel="noopener">開く <span aria-hidden="true">&nbsp;↗</span></a>`
@@ -419,6 +427,10 @@ function cardHTML(item, id){
 }
 
 const main = document.getElementById('works');
+main.addEventListener('error', event => {
+  const frame=event.target.closest('.shot');
+  if (frame) frame.remove();
+}, true);
 let n = 0;
 main.innerHTML = SECTIONS.map(sec => `
   <section>
@@ -642,10 +654,12 @@ document.addEventListener('click', e => {
 (function(){
   const lb    = document.getElementById('lb');
   const lbImg = lb.querySelector('img');
+  let trigger;
 
-  function open(src, alt){
-    lbImg.src = src;
-    lbImg.alt = alt || '';
+  function open(image, button){
+    trigger = button;
+    lbImg.src = image.currentSrc || image.src;
+    lbImg.alt = image.alt;
     lb.classList.add('show');
     document.body.classList.add('lb-open');
     lb.querySelector('.close').focus();
@@ -654,11 +668,14 @@ document.addEventListener('click', e => {
     lb.classList.remove('show');
     document.body.classList.remove('lb-open');
     lbImg.removeAttribute('src');
+    trigger?.focus({preventScroll:true});
+    trigger = null;
   }
 
   document.addEventListener('click', e => {
-    const img = e.target.closest('.shot img, .record .sub');
-    if(img){ open(img.currentSrc || img.src, img.alt); return; }
+    const button = e.target.closest('.shot');
+    const img = button?.querySelector('img') ?? e.target.closest('.record .sub');
+    if(img && img.naturalWidth){ open(img, button); return; }
     if(lb.classList.contains('show') && e.target !== lbImg) close();
   });
   document.addEventListener('keydown', e => {
