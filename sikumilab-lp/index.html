@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>シクミラボ SIKUMI LAB — 動くところまで、やってみる。</title>
 <meta name="description" content="気になったことを手を動かして確かめる、個人の研究室。つくったもの、止まったもの、これからのものの記録。">
-<link rel="icon" href="favicon.svg?v=20261211-lp-5" type="image/svg+xml">
+<link rel="icon" href="favicon.svg?v=20261211-lp-6" type="image/svg+xml">
 <style>
 :root{
   --navy:#112a3e;
@@ -121,6 +121,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--navy-lift);outline-
 .tech{font-size:.8125rem;color:var(--muted);margin-top:7px;line-height:1.55;overflow-wrap:anywhere}
 
 .card h3{font-size:clamp(1.125rem,1.8vw,1.55rem);font-weight:850;line-height:1.35;color:var(--navy);overflow-wrap:anywhere}
+.site-base-note{margin-top:6px;font-size:.9375rem;font-weight:700;color:var(--navy)}
 .former-name{margin-top:5px;font-size:.8125rem;color:var(--muted)}
 .lede{margin-top:6px;font-size:.9375rem;color:var(--ink);overflow-wrap:anywhere}
 
@@ -263,7 +264,7 @@ body.lb-open{overflow:hidden}
 <header class="site-header">
   <div class="wrap header-row">
     <a class="brand" href="#top" aria-label="SIKUMI LAB トップ">
-      <img src="favicon.svg?v=20261211-lp-5" width="44" height="44" alt="">
+      <img src="favicon.svg?v=20261211-lp-6" width="44" height="44" alt="">
       SIKUMI LAB
     </a>
     <nav class="site-nav" aria-label="ページ内メニュー">
@@ -281,7 +282,7 @@ body.lb-open{overflow:hidden}
     <p>ここは個人の実験室です。</p>
     <a class="hero-link" href="#works">制作記録を見る <span aria-hidden="true">›</span></a>
   </div>
-  <img class="hero-photo" src="img/hero-notebook.webp?v=20261211-lp-5" width="1536" height="1024" alt="" fetchpriority="high">
+  <img class="hero-photo" src="img/hero-notebook.webp?v=20261211-lp-6" width="1536" height="1024" alt="" fetchpriority="high">
 </section>
 
 <div id="works"></div>
@@ -353,7 +354,7 @@ body.lb-open{overflow:hidden}
 </div>
 
 <script type="module">
-import { VERSION, DEFAULT_HERO_IMAGE, formatUpdatedAt, readPublished, publicSections, termIndex } from './base/catalog.mjs?v=20261211-lp-5';
+import { VERSION, DEFAULT_HERO_IMAGE, formatUpdatedAt, readPublished, publicSections, termIndex } from './base/catalog.mjs?v=20261211-lp-6';
 
 const published = readPublished();
 const SECTIONS = publicSections(published);
@@ -374,6 +375,7 @@ if (published.heroImage !== DEFAULT_HERO_IMAGE) {
 }
 
 function cardHTML(item, id){
+  const isSiteBase = item.id === '7cf49d1af4e1ea44';
   const shot = item.image
     ? `<button class="shot" type="button" aria-label="${esc(item.name)}の画面を拡大">
         <img src="${esc(assetURL(item.image))}" alt="${esc(item.name)}の画面" loading="lazy">
@@ -387,10 +389,11 @@ function cardHTML(item, id){
   const detail = (label,value) => value ? `<dt>${esc(label)}</dt><dd>${esc(value)}</dd>` : '';
   const hasDetails = Boolean(r.notice || r.q || r.m || r.w || r.a || item.origin || item.video || item.sub?.length);
   return `
-  <article class="card" data-app-name="${esc(item.name)}">
+  <article class="card"${isSiteBase ? ' id="site-base"' : ''} data-app-name="${esc(item.name)}">
     <div class="top">
       <div class="body">
         <h3>${esc(item.name)}</h3>
+        ${isSiteBase ? '<p class="site-base-note">このページもSITE BASEを使っています。</p>' : ''}
         <div class="tagrow">
           <span class="state ${item.live ? 'on' : 'off'}">${esc(item.state)}</span>
         </div>
