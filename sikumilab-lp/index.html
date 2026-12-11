@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>シクミラボ SIKUMI LAB — 動くところまで、やってみる。</title>
 <meta name="description" content="気になったことを手を動かして確かめる、個人の研究室。つくったもの、止まったもの、これからのものの記録。">
-<link rel="icon" href="favicon.svg?v=20261211-lp-9" type="image/svg+xml">
+<link rel="icon" href="favicon.svg?v=20261212-lp-1" type="image/svg+xml">
 <style>
 :root{
   --navy:#112a3e;
@@ -179,6 +179,28 @@ button.more:focus-visible,a.visit:focus-visible{outline:2px solid var(--navy-lif
   font-family:var(--mono);font-size:10px;letter-spacing:.06em;
   color:var(--gray);font-weight:400;margin-right:9px;
 }
+
+/* ---- reading in a short landscape viewport ---- */
+@media(orientation:landscape) and (max-height:540px){
+  .card:has(.record.open){
+    grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;
+  }
+  .card:has(.record.open) .top:has(.shot){
+    grid-template-columns:minmax(0,1fr) clamp(66px,11vw,96px);
+  }
+  .card:has(.record.open) .top :is(.lede,.tech,.former-name){display:none}
+  .card:has(.record.open) .shot{order:0;aspect-ratio:4/3}
+  .card:has(.record.open) .actions{
+    align-self:start;justify-content:end;margin:0;padding:12px 12px 0 0;
+  }
+  .record.open{grid-column:1/-1;padding:12px clamp(16px,4vw,40px) 20px}
+  .record.open > *{max-width:43rem;margin-inline:auto}
+  .record dt{font-family:var(--sans);font-size:.875rem;font-weight:750;color:var(--navy)}
+  .record dd{font-size:1rem;line-height:1.8}
+  .record .sub{width:auto;max-width:100%;max-height:65dvh;margin-inline:auto;object-fit:contain}
+  .record .demo-video video{width:auto;max-width:100%;max-height:62dvh;margin-inline:auto}
+}
+
 /* ---- learn ---- */
 .learn{padding:64px 0 0;border-top:1px solid var(--line);margin-top:64px}
 .learn h2,.maker h2,.about h2{font-size:clamp(1.5rem,2.8vw,2.25rem);font-weight:850;color:var(--navy);margin-bottom:12px}
@@ -281,7 +303,7 @@ body.lb-open{overflow:hidden}
 <header class="site-header">
   <div class="wrap header-row">
     <a class="brand" href="#top" aria-label="SIKUMI LAB トップ">
-      <img src="favicon.svg?v=20261211-lp-9" width="44" height="44" alt="">
+      <img src="favicon.svg?v=20261212-lp-1" width="44" height="44" alt="">
       SIKUMI LAB
     </a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">制作記録</button>
@@ -300,7 +322,7 @@ body.lb-open{overflow:hidden}
     <p>ここは個人の実験室です。</p>
     <a class="hero-link" href="#works">制作記録を見る <span aria-hidden="true">›</span></a>
   </div>
-  <img class="hero-photo" src="img/hero-notebook.webp?v=20261211-lp-9" width="1536" height="1024" alt="" fetchpriority="high">
+  <img class="hero-photo" src="img/hero-notebook.webp?v=20261212-lp-1" width="1536" height="1024" alt="" fetchpriority="high">
 </section>
 
 <div id="works"></div>
@@ -372,7 +394,7 @@ body.lb-open{overflow:hidden}
 </div>
 
 <script type="module">
-import { VERSION, DEFAULT_HERO_IMAGE, formatUpdatedAt, readPublished, publicSections, termIndex } from './base/catalog.mjs?v=20261211-lp-9';
+import { VERSION, DEFAULT_HERO_IMAGE, formatUpdatedAt, readPublished, publicSections, termIndex } from './base/catalog.mjs?v=20261212-lp-1';
 
 const published = readPublished();
 const SECTIONS = publicSections(published);
@@ -503,6 +525,7 @@ if (location.hash.startsWith('#works-')) {
 }
 
 const makerBox = document.querySelector('.maker');
+const shortLandscape = matchMedia('(orientation:landscape) and (max-height:540px)');
 
 /* 開いているものを全部閉じる（記録・つくっている人） */
 function closeAll(){
@@ -535,6 +558,9 @@ main.addEventListener('click', e => {
     rec.classList.add('open');
     btn.setAttribute('aria-expanded','true');
     btn.textContent = '閉じる';
+    if (shortLandscape.matches) btn.closest('.card').scrollIntoView({block:'start',behavior:'instant'});
+  } else if (shortLandscape.matches) {
+    btn.scrollIntoView({block:'nearest',behavior:'instant'});
   }
 });
 
