@@ -1,9 +1,9 @@
 // © 2026 SIKUMI LAB — SITE BASE
-import { INITIAL_CATALOG } from './initial-catalog.mjs?v=20261212-lp-6';
-import { INITIAL_TERMS } from './initial-terms.mjs?v=20261212-lp-6';
-import { isUpload } from './media.mjs?v=20261212-lp-6';
+import { INITIAL_CATALOG } from './initial-catalog.mjs?v=20261212-lp-7';
+import { INITIAL_TERMS } from './initial-terms.mjs?v=20261212-lp-7';
+import { isUpload } from './media.mjs?v=20261212-lp-7';
 
-export const VERSION = '20261212-lp-6';
+export const VERSION = '20261212-lp-7';
 export const STORAGE_KEY = 'sikumilab-lp-site-base-catalog-v1';
 export const DEFAULT_HERO_IMAGE = 'img/hero-notebook.webp';
 export const CATEGORY_TITLE_LIMIT = 50;
@@ -16,6 +16,13 @@ function snapshot() {
   return { revision: 'initial', updatedAt: null, sections: structuredClone(INITIAL_CATALOG), terms: structuredClone(INITIAL_TERMS), heroImage: DEFAULT_HERO_IMAGE };
 }
 
+// 旧版の保存済み一覧と下書きに今回の追加分だけを補う。移動・非表示も保持する。
+const receiptReader = INITIAL_CATALOG.find(s => s.id === 'requested').items.find(item => item.id === 'c80b2c2357b19e1a');
+function includeReceiptReader({sections}) {
+  if (sections.some(s => s.items.some(item => item.id === receiptReader.id))) return;
+  sections.find(s => s.id === 'requested')?.items.unshift(structuredClone(receiptReader));
+}
+
 export function readWorkspace(storage = localStorage) {
   const raw = storage.getItem(STORAGE_KEY);
   if (raw === null) return { published: snapshot(), work: null };
@@ -24,9 +31,11 @@ export function readWorkspace(storage = localStorage) {
       (workspace.work && (!Array.isArray(workspace.work.sections) || !workspace.work.baseRevision))) {
     throw new Error('保存データを読み込めませんでした。');
   }
+  includeReceiptReader(workspace.published);
   workspace.published.terms ??= structuredClone(INITIAL_TERMS);
   workspace.published.heroImage ??= DEFAULT_HERO_IMAGE;
   if (workspace.work) {
+    includeReceiptReader(workspace.work);
     workspace.work.terms ??= workspace.published.terms;
     workspace.work.heroImage ??= workspace.published.heroImage;
   }

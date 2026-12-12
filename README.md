@@ -4,7 +4,7 @@ GitHub Pagesで確認する表示・操作見本を、案件ごとのフォル�
 
 | 案件 | 配信フォルダ | 検証版 |
 | --- | --- | --- |
-| シクミラボLP / SITE BASE | `sikumilab-lp/` | `20261212-lp-6` |
+| シクミラボLP / SITE BASE | `sikumilab-lp/` | `20261212-lp-7` |
 | シクミラボLP / トップのデザイン比較 | `sikumilab-lp/designs.html` | `20261212-previews-5` |
 | SITE BASE / 飲食店・雑貨店のカテゴリと画像・動画 | `site-base-restaurant/` | `20261212-3` |
 
