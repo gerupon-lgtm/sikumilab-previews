@@ -1,7 +1,7 @@
 // © 2026 SIKUMI LAB — SITE BASE
-import { VERSION, DEFAULT_HERO_IMAGE, CATEGORY_TITLE_LIMIT, readWorkspace, stageSections, stageCategories, stageHeroImage, applyWork, discardWork, describeWork, webUrl, mediaPath } from './catalog.mjs?v=20261212-lp-3';
-import { getUpload, isUpload, prepareUpload, storeUploads } from './media.mjs?v=20261212-lp-3';
-import { attachReorder } from './reorder.mjs?v=20261212-lp-3';
+import { VERSION, DEFAULT_HERO_IMAGE, CATEGORY_TITLE_LIMIT, readWorkspace, stageSections, stageCategories, stageHeroImage, applyWork, discardWork, describeWork, webUrl, mediaPath } from './catalog.mjs?v=20261212-lp-4';
+import { getUpload, isUpload, prepareUpload, storeUploads } from './media.mjs?v=20261212-lp-4';
+import { attachReorder } from './reorder.mjs?v=20261212-lp-4';
 
 const get = id => document.getElementById(id);
 const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({
