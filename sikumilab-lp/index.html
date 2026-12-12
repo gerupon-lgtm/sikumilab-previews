@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>シクミラボ SIKUMI LAB — 動くところまで、やってみる。</title>
 <meta name="description" content="気になったことを手を動かして確かめる、個人の研究室。つくったもの、止まったもの、これからのものの記録。">
-<link rel="icon" href="favicon.svg?v=20261212-lp-1" type="image/svg+xml">
+<link rel="icon" href="favicon.svg?v=20261212-lp-2" type="image/svg+xml">
 <style>
 :root{
   --navy:#112a3e;
@@ -303,7 +303,7 @@ body.lb-open{overflow:hidden}
 <header class="site-header">
   <div class="wrap header-row">
     <a class="brand" href="#top" aria-label="SIKUMI LAB トップ">
-      <img src="favicon.svg?v=20261212-lp-1" width="44" height="44" alt="">
+      <img src="favicon.svg?v=20261212-lp-2" width="44" height="44" alt="">
       SIKUMI LAB
     </a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">制作記録</button>
@@ -322,7 +322,7 @@ body.lb-open{overflow:hidden}
     <p>ここは個人の実験室です。</p>
     <a class="hero-link" href="#works">制作記録を見る <span aria-hidden="true">›</span></a>
   </div>
-  <img class="hero-photo" src="img/hero-notebook.webp?v=20261212-lp-1" width="1536" height="1024" alt="" fetchpriority="high">
+  <img class="hero-photo" src="img/hero-notebook.webp?v=20261212-lp-2" width="1536" height="1024" alt="" fetchpriority="high">
 </section>
 
 <div id="works"></div>
@@ -394,7 +394,8 @@ body.lb-open{overflow:hidden}
 </div>
 
 <script type="module">
-import { VERSION, DEFAULT_HERO_IMAGE, formatUpdatedAt, readPublished, publicSections, termIndex } from './base/catalog.mjs?v=20261212-lp-1';
+import { VERSION, DEFAULT_HERO_IMAGE, formatUpdatedAt, readPublished, publicSections, termIndex } from './base/catalog.mjs?v=20261212-lp-2';
+import { getUpload, isUpload } from './base/media.mjs?v=20261212-lp-2';
 
 const published = readPublished();
 const SECTIONS = publicSections(published);
@@ -408,17 +409,38 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':
 
 const ASSET_VERSION = VERSION;
 const assetURL = src => src.startsWith('img/') ? `${src}?v=${ASSET_VERSION}` : src;
+const mediaAttr = (attr,src) => isUpload(src)
+  ? `data-upload-${attr}="${esc(src)}"`
+  : `${attr}="${esc(assetURL(src))}"`;
+const uploadURLs = new Map();
+function mediaURL(ref) {
+  if (!isUpload(ref)) return Promise.resolve(assetURL(ref));
+  if (!uploadURLs.has(ref)) {
+    uploadURLs.set(ref,getUpload(ref).then(asset=>asset ? URL.createObjectURL(asset.blob) : null).catch(()=>null));
+  }
+  return uploadURLs.get(ref);
+}
+function loadImages(root) {
+  for (const img of root.querySelectorAll('img[data-upload-src]')) {
+    const ref=img.dataset.uploadSrc;
+    delete img.dataset.uploadSrc;
+    mediaURL(ref).then(url=>{
+      if (url) img.src=url;
+      else (img.closest('.shot') ?? img).remove();
+    });
+  }
+}
 if (published.heroImage !== DEFAULT_HERO_IMAGE) {
   const photo = document.querySelector('.hero-photo');
   photo.addEventListener('error', () => { photo.src = assetURL(DEFAULT_HERO_IMAGE); }, {once:true});
-  photo.src = assetURL(published.heroImage);
+  mediaURL(published.heroImage).then(url=>{if(url) photo.src=url;});
 }
 
 function cardHTML(item, id){
   const isSiteBase = item.id === '7cf49d1af4e1ea44';
   const shot = item.image
     ? `<button class="shot" type="button" aria-label="${esc(item.name)}の画面を拡大">
-        <img src="${esc(assetURL(item.image))}" alt="${esc(item.name)}の画面" loading="lazy">
+        <img ${mediaAttr('src',item.image)} alt="${esc(item.name)}の画面" loading="lazy">
         <span class="shot-zoom" aria-hidden="true">+</span>
       </button>`
     : '';
@@ -453,9 +475,9 @@ function cardHTML(item, id){
         ${detail('気になったこと',r.q)}
         ${r.m || item.video ? `<dt>${esc(r.mLabel || 'つくったもの')}</dt><dd>${esc(r.m)}${item.video ? `
           <figure class="demo-video">
-            <video controls playsinline preload="none" ${item.video.poster ? `poster="${esc(assetURL(item.video.poster))}"` : ''} aria-label="${esc(item.name)}の動画">
-              <source src="${esc(assetURL(item.video.src))}" type="video/mp4">
-              動画を再生できない場合は、<a href="${esc(assetURL(item.video.src))}">MP4を開く</a>からご覧ください。
+            <video controls playsinline preload="none" ${isUpload(item.video.src) ? mediaAttr('src',item.video.src) : ''} ${item.video.poster ? mediaAttr('poster',item.video.poster) : ''} aria-label="${esc(item.name)}の動画">
+              ${isUpload(item.video.src) ? '' : `<source ${mediaAttr('src',item.video.src)} type="video/mp4">`}
+              動画を再生できない場合は、<a ${mediaAttr('href',item.video.src)}>MP4を開く</a>からご覧ください。
             </video>
             <figcaption>${esc(item.video.caption)}</figcaption>
           </figure>` : ''}</dd>` : ''}
@@ -464,7 +486,7 @@ function cardHTML(item, id){
       </dl>
       ${item.origin ? `<p class="origin"><b>名前の由来</b>${esc(item.origin)}</p>` : ''}
       ${(item.sub ? [].concat(item.sub) : []).map(src =>
-        `<img class="sub" src="${esc(assetURL(src))}" alt="${esc(item.name)}の画面" loading="lazy">`).join('')}
+        `<img class="sub" ${mediaAttr('src',src)} alt="${esc(item.name)}の画面" loading="lazy">`).join('')}
     </div>` : ''}
   </article>`;
 }
@@ -492,6 +514,7 @@ main.innerHTML = SECTIONS.map(sec => `
     <p class="sec-note">${esc(sec.note)}</p>
     <div class="grid">${sec.items.map(it => cardHTML(it, n++)).join('')}</div>
   </section>`).join('');
+for (const card of main.querySelectorAll('.card .top')) loadImages(card);
 
 document.querySelector('.category-links').innerHTML = SECTIONS.map(sec =>
   `<a href="#works-${esc(sec.id)}"><span>${sectionTitle(sec.title)}</span></a>`
@@ -556,6 +579,25 @@ main.addEventListener('click', e => {
 
   if(willOpen){
     rec.classList.add('open');
+    loadImages(rec);
+    const video=rec.querySelector('video');
+    if (video?.dataset.uploadPoster) {
+      mediaURL(video.dataset.uploadPoster).then(url=>{if(url) video.poster=url;});
+      delete video.dataset.uploadPoster;
+    }
+    if (video?.dataset.uploadSrc) {
+      mediaURL(video.dataset.uploadSrc).then(url=>{
+        if (url) {
+          video.src=url;
+          video.querySelector('a').href=url;
+        } else {
+          const missing=document.createElement('p');
+          missing.textContent='保存した動画が見つかりません。';
+          video.replaceWith(missing);
+        }
+      });
+      delete video.dataset.uploadSrc;
+    }
     btn.setAttribute('aria-expanded','true');
     btn.textContent = '閉じる';
     if (shortLandscape.matches) btn.closest('.card').scrollIntoView({block:'start',behavior:'instant'});

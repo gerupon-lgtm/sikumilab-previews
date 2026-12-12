@@ -1,6 +1,7 @@
 // © 2026 SIKUMI LAB — SITE BASE
-import { VERSION, DEFAULT_HERO_IMAGE, readWorkspace, stageSections, stageHeroImage, applyWork, discardWork, describeWork, webUrl, mediaPath } from './catalog.mjs?v=20261212-lp-1';
-import { attachReorder } from './reorder.mjs?v=20261212-lp-1';
+import { VERSION, DEFAULT_HERO_IMAGE, readWorkspace, stageSections, stageHeroImage, applyWork, discardWork, describeWork, webUrl, mediaPath } from './catalog.mjs?v=20261212-lp-2';
+import { getUpload, isUpload, prepareUpload, storeUploads } from './media.mjs?v=20261212-lp-2';
+import { attachReorder } from './reorder.mjs?v=20261212-lp-2';
 
 const get = id => document.getElementById(id);
 const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({
@@ -17,10 +18,124 @@ const long = {multiline:true, limit:5000};
 const editor = get('editor');
 const confirmDialog = get('confirmation');
 let workspace, categoryId, activeEdit, initialFields;
+let heroField, workMedia = {};
 const sections = () => workspace.work?.sections ?? workspace.published.sections;
 const section = () => sections().find(row => row.id===categoryId);
 
 function message(text) { get('message').textContent=text; }
+
+function attachMediaField({host,input,id,label,kind='image',multiple=false,initial=[],error,onBusy}) {
+  const selected = new Map(initial.filter(isUpload).map(id=>[id,null]));
+  const sources = initial.filter(path=>!isUpload(path));
+  const filePositions = new Map();
+  let sourceCount=0;
+  for (const path of initial) {
+    if (isUpload(path)) filePositions.set(path,sourceCount);
+    else sourceCount++;
+  }
+  input.value=sources.join('\n');
+  host.innerHTML=`<div class="media-field">
+    <label class="file-picker">${label}<input id="${id}" type="file" accept="${kind==='video' ? 'video/mp4,.mp4' : 'image/jpeg,image/png,image/webp'}" ${multiple ? 'multiple' : ''}></label>
+    <div class="media-files" aria-live="polite"></div>
+  </div>`;
+  const fileInput=get(id);
+  const list=host.querySelector('.media-files');
+  let loading=false, disposed=false, revision=0;
+  const urls=[];
+  function releasePreviews() {
+    for (const url of urls.splice(0)) URL.revokeObjectURL(url);
+  }
+  async function show() {
+    const current=++revision;
+    releasePreviews();
+    const entries=await Promise.all([...selected].map(async ([id,pending])=>
+      [id,pending ?? await getUpload(id).catch(()=>null)]
+    ));
+    if (current!==revision) return;
+    const rows=entries.map(([id,asset])=>{
+      const row=document.createElement('div');
+      row.className='media-selection';
+      if (asset?.kind==='image') {
+        const image=document.createElement('img');
+        image.alt='';
+        image.src=URL.createObjectURL(asset.blob);
+        urls.push(image.src);
+        row.append(image);
+      }
+      const name=document.createElement('span');
+      name.textContent=asset?.name ?? '保存したファイルが見つかりません';
+      row.append(name);
+      if (asset?.kind==='video') {
+        const preview=document.createElement('a');
+        preview.href=URL.createObjectURL(asset.blob);
+        urls.push(preview.href);
+        preview.target='_blank';
+        preview.rel='noopener';
+        preview.textContent='動画を確認 ↗';
+        row.append(preview);
+      }
+      const remove=document.createElement('button');
+      remove.type='button';
+      remove.textContent='外す';
+      remove.setAttribute('aria-label',`${asset?.name ?? label}を外す`);
+      remove.onclick=()=>{selected.delete(id);show();fileInput.focus();};
+      row.append(remove);
+      return row;
+    });
+    list.replaceChildren(...rows);
+  }
+  input.oninput=() => {
+    if (multiple || !input.value.trim() || !selected.size) return;
+    selected.clear();
+    show();
+  };
+  fileInput.onchange=async()=>{
+    const files=Array.from(fileInput.files);
+    fileInput.value='';
+    if (!files.length || loading) return;
+    loading=true;
+    fileInput.disabled=true;
+    onBusy();
+    error('ファイルを確認しています…');
+    try {
+      const prepared=[];
+      for (const file of files) prepared.push(await prepareUpload(file,kind));
+      if (disposed) return;
+      if (!multiple) {
+        selected.clear();
+        input.value='';
+      }
+      for(const asset of prepared) selected.set(asset.id,asset);
+      await show();
+      if (!disposed) error('');
+    } catch(reason) { if (!disposed) error(reason.message); }
+    finally {
+      loading=false;
+      if (!disposed) {
+        fileInput.disabled=false;
+        onBusy();
+      }
+    }
+  };
+  show();
+  return {
+    get loading(){return loading;},
+    get refs(){return [...selected.keys()];},
+    get pending(){return [...selected.values()].filter(Boolean);},
+    values() {
+      const paths=input.value.split(/\r?\n/).map(line=>mediaPath(line,label)).filter(Boolean);
+      const result=[...paths];
+      let inserted=0;
+      for (const id of selected.keys()) {
+        const position=filePositions.get(id) ?? paths.length;
+        result.splice(Math.min(position,paths.length) + inserted,0,id);
+        inserted++;
+      }
+      return result;
+    },
+    dispose(){disposed=true;revision++;releasePreviews();}
+  };
+}
 
 function render() {
   get('category').innerHTML=sections().map(row=>option(row,categoryId)).join('');
@@ -41,7 +156,12 @@ function render() {
 
 function renderHeroForm() {
   const {heroImage} = workspace.work ?? workspace.published;
-  get('hero-image').value=heroImage===DEFAULT_HERO_IMAGE ? '' : heroImage;
+  heroField?.dispose();
+  heroField=attachMediaField({
+    host:get('hero-file-field'),input:get('hero-image'),id:'hero-file',label:'端末からトップ写真を選ぶ',
+    initial:heroImage===DEFAULT_HERO_IMAGE ? [] : [heroImage],error:message,
+    onBusy:()=>{get('stage-hero').disabled=heroField.loading;}
+  });
 }
 
 function stage(next) {
@@ -68,6 +188,7 @@ function openEditor(item) {
   const old=item ?? {};
   const record=old.record ?? {};
   const video=old.video ?? {};
+  for (const field of Object.values(workMedia)) field.dispose();
   get('fields').innerHTML=`<div class="fields">
     ${field('name','作品名',old.name,{required:true,limit:160})}
     <label>分類<select name="category">${sections().map(row=>option(row,categoryId)).join('')}</select></label>
@@ -91,15 +212,30 @@ function openEditor(item) {
     ${field('origin','名前の由来',old.origin,long)}
   </div></details>
   <details><summary>画像と動画</summary><div class="fields">
-    <p class="muted">保存済みの img/ のパス、または HTTPS のURLを入力します。</p>
+    <p class="muted media-help">端末の画像（JPEG・PNG・WebP、各8MBまで）やMP4（50MBまで）を選べます。保存済みの img/ のパスやHTTPSのURLも指定できます。</p>
     ${field('image','代表画像（任意）',old.image,{limit:2000})}
+    <div id="work-image-field"></div>
     <p class="muted">作品カードでは縦横比を保って全体を表示します。</p>
     ${field('sub','詳細の画像（1行に1件）',[].concat(old.sub ?? []).join('\n'),long)}
+    <div id="work-sub-field"></div>
     ${field('video','MP4動画（任意）',video.src,{limit:2000})}
+    <div id="work-video-field"></div>
     ${field('poster','動画のサムネイル',video.poster,{limit:2000})}
+    <div id="work-poster-field"></div>
     ${field('caption','動画の説明',video.caption,long)}
   </div></details>`;
-  initialFields=JSON.stringify([...new FormData(get('editor-form'))]);
+  for (const [key,initial,label] of [
+    ['image',old.image,'端末から代表画像を選ぶ'],['sub',old.sub,'端末から詳細画像を選ぶ（複数可）'],
+    ['video',video.src,'端末からMP4を選ぶ'],['poster',video.poster,'端末から動画のサムネイルを選ぶ']
+  ]) {
+    workMedia[key]=attachMediaField({
+      host:get(`work-${key}-field`),input:get('editor-form').elements[key],id:`work-${key==='sub' ? 'sub-files' : `${key}-file`}`,
+      label,initial:initial ? [].concat(initial) : [],kind:key==='video' ? 'video' : 'image',multiple:key==='sub',
+      error:text=>{get('editor-error').textContent=text;},
+      onBusy:()=>{get('editor-form').querySelector('[type=submit]').disabled=mediaBusy();}
+    });
+  }
+  initialFields=editorValues();
   editor.showModal();
 }
 
@@ -108,8 +244,12 @@ function optional(target,key,value) {
   else delete target[key];
 }
 
-function saveEditor(event) {
+async function saveEditor(event) {
   event.preventDefault();
+  if (mediaBusy()) return;
+  const submit=event.submitter ?? get('editor-form').querySelector('[type=submit]');
+  if (submit.disabled) return;
+  get('editor-error').textContent='';
   const form=new FormData(event.currentTarget);
   const value=key=>String(form.get(key) ?? '').trim();
   try {
@@ -117,19 +257,21 @@ function saveEditor(event) {
     if (!name || !lede || !state) throw new Error('作品名、状態、紹介文を入力してください。');
     const old=activeEdit ?? {};
     const item={ ...old, id:old.id ?? crypto.randomUUID(), name, state, lede, tech:value('tech'),
-      live:form.has('live'), url:webUrl(value('url'),'作品URL'), image:mediaPath(value('image'),'代表画像') };
+      live:form.has('live'), url:webUrl(value('url'),'作品URL'), image:workMedia.image.values()[0] ?? null };
     if (old.sourceName || (old.name && old.name!==name)) item.sourceName=old.sourceName ?? old.name;
     optional(item,'hidden',form.has('hidden'));
     optional(item,'formerName',value('formerName'));
     optional(item,'origin',value('origin'));
-    const extra=value('sub').split(/\r?\n/).map(line=>mediaPath(line,'詳細の画像')).filter(Boolean);
+    const extra=workMedia.sub.values();
     optional(item,'sub',extra.length ? extra : null);
     const record={...old.record};
     for(const key of ['q','m','w','a']) record[key]=value(key);
     for(const key of ['mLabel','wLabel','aLabel','notice']) optional(record,key,value(key));
     item.record=record;
-    const video=mediaPath(value('video'),'動画');
-    optional(item,'video',video && { ...old.video, src:video, poster:mediaPath(value('poster'),'動画のサムネイル'), caption:value('caption') });
+    const video=workMedia.video.values()[0];
+    const poster=workMedia.poster.values()[0];
+    if (poster && !video && workMedia.poster.pending.length) throw new Error('サムネイルを使うMP4動画を指定してください。');
+    optional(item,'video',video && { ...old.video, src:video, poster, caption:value('caption') });
     if (video && !item.video.poster) delete item.video.poster;
     const next=structuredClone(sections());
     const source=next.find(row=>row.id===categoryId);
@@ -140,16 +282,37 @@ function saveEditor(event) {
       if(index>=0) source.items.splice(index,1);
       destination.items.push(item);
     }
-    stage(next);
+    const previous=workspace;
+    submit.disabled=true;
+    for (const control of event.currentTarget.elements) {
+      if (control.type==='file') control.disabled=true;
+    }
+    await storeUploads([
+      ...workMedia.image.pending,...workMedia.sub.pending,
+      ...(video ? [...workMedia.video.pending,...workMedia.poster.pending] : [])
+    ],()=>{workspace=stageSections(previous,next);});
+    message(workspace.work ? '作業一覧に保存しました。' : '反映済みの内容と同じになりました。');
     categoryId=destination.id;
     render();
     editor.close();
     (get('catalog').querySelector(`[data-id="${CSS.escape(item.id)}"] [data-action="edit"]`) ?? get('add')).focus();
   } catch(error) { get('editor-error').textContent=error.message; }
+  finally {
+    submit.disabled=false;
+    for (const control of get('editor-form').elements) {
+      if (control.type==='file') control.disabled=false;
+    }
+  }
 }
 
+const mediaBusy = () => Object.values(workMedia).some(field=>field.loading);
+const editorValues = () => JSON.stringify([
+  ...new FormData(get('editor-form')),
+  ...Object.values(workMedia).map(field=>field.refs)
+]);
 function closeEditor() {
-  const current=JSON.stringify([...new FormData(get('editor-form'))]);
+  if (mediaBusy() || get('editor-form').querySelector('[type=submit]').disabled) return;
+  const current=editorValues();
   if (current===initialFields || window.confirm('入力途中の変更を取り消して閉じますか？')) editor.close();
 }
 
@@ -164,25 +327,27 @@ try {
 
 get('hero-form').onsubmit=async event=>{
   event.preventDefault();
+  if (!heroField || heroField.loading || get('stage-hero').disabled) return;
   const input=get('hero-image');
   const button=get('stage-hero');
   button.disabled=true;
   input.readOnly=true;
-  const value=input.value.trim();
+  const field=heroField;
   const previous=workspace;
+  get('hero-file').disabled=true;
   try {
-    const path=mediaPath(value,'トップの写真');
-    if(path){
+    const path=field.values()[0];
+    if(path && !isUpload(path)){
       const image=new Image();
       image.src=path.startsWith('img/') ? `${path}?v=${VERSION}` : path;
       await image.decode().catch(()=>{throw new Error('写真を読み込めません。画像のパスまたはURLを確認してください。');});
     }
-    workspace=stageHeroImage(previous,value);
+    await storeUploads(field.pending,()=>{workspace=stageHeroImage(previous,path ?? '');});
     renderHeroForm();
     render();
     message(workspace.work ? '写真を作業一覧に保存しました。' : '反映済みの写真と同じです。');
   } catch(error) { message(error.message); }
-  finally { button.disabled=false; input.readOnly=false; }
+  finally { button.disabled=false; input.readOnly=false; get('hero-file').disabled=false; }
 };
 
 get('category').onchange=event=>{ categoryId=event.target.value; render(); };
@@ -210,6 +375,9 @@ attachReorder(get('catalog'),(from,to)=>{
 get('editor-form').onsubmit=saveEditor;
 editor.querySelector('[data-close]').onclick=closeEditor;
 editor.addEventListener('cancel',event=>{event.preventDefault();closeEditor();});
+editor.addEventListener('close',()=>{
+  if (!editor.open) for (const field of Object.values(workMedia)) field.dispose();
+});
 confirmDialog.querySelector('[data-close]').onclick=()=>confirmDialog.close();
 get('review').onclick=()=>{
   const changes=describeWork(workspace);

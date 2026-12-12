@@ -1,8 +1,9 @@
 // © 2026 SIKUMI LAB — SITE BASE
-import { INITIAL_CATALOG } from './initial-catalog.mjs?v=20261212-lp-1';
-import { INITIAL_TERMS } from './initial-terms.mjs?v=20261212-lp-1';
+import { INITIAL_CATALOG } from './initial-catalog.mjs?v=20261212-lp-2';
+import { INITIAL_TERMS } from './initial-terms.mjs?v=20261212-lp-2';
+import { isUpload } from './media.mjs?v=20261212-lp-2';
 
-export const VERSION = '20261212-lp-1';
+export const VERSION = '20261212-lp-2';
 export const STORAGE_KEY = 'sikumilab-lp-site-base-catalog-v1';
 export const DEFAULT_HERO_IMAGE = 'img/hero-notebook.webp';
 const format = new Intl.DateTimeFormat('ja-JP', {
@@ -52,7 +53,7 @@ export function stageTerms(workspace, terms, storage = localStorage) {
 
 export function stageHeroImage(workspace,input,storage = localStorage) {
   const current = workspace.work ?? workspace.published;
-  const heroImage = mediaPath(input,'トップの写真') ?? DEFAULT_HERO_IMAGE;
+  const heroImage = mediaReference(input,'トップの写真') ?? DEFAULT_HERO_IMAGE;
   return stage(workspace,{...current,heroImage},storage);
 }
 
@@ -82,7 +83,7 @@ export function describeWork(workspace) {
   const {published,work}=workspace;
   const changes=changeSummary(published.sections,work.sections);
   if (published.heroImage!==work.heroImage) {
-    changes.push({name:'トップの写真',details:[`変更前 · ${published.heroImage}`,`変更後 · ${work.heroImage}`]});
+    changes.push({name:'トップの写真',details:[`変更前 · ${mediaLabel(published.heroImage)}`,`変更後 · ${mediaLabel(work.heroImage)}`]});
   }
   const before=new Map(published.terms.map(row=>[row.word,row]));
   const after=new Map(work.terms.map(row=>[row.word,row]));
@@ -139,6 +140,12 @@ export function mediaPath(input, label) {
   return webUrl(value,label,true);
 }
 
+const mediaLabel = value => isUpload(value) ? '端末から選んだ画像' : value;
+
+export function mediaReference(input,label) {
+  return isUpload(input) ? input : mediaPath(input,label);
+}
+
 export function changeSummary(before, after) {
   const entries = sections => new Map(sections.flatMap(section => section.items.map((item,index) =>
     [item.id, { item, section: section.title, index }])));
@@ -147,7 +154,14 @@ export function changeSummary(before, after) {
   for (const [id, entry] of next) {
     const old = prior.get(id);
     const { item, section, index } = entry;
-    if (!old) { changes.push({ name:item.name, details:[`追加 · ${section}の${index+1}番目`, ...(item.hidden ? ['非表示'] : [])] }); continue; }
+    if (!old) {
+      const details = [`追加 · ${section}の${index+1}番目`];
+      if (item.hidden) details.push('非表示');
+      if (item.image || item.sub?.length) details.push('画像を追加');
+      if (item.video) details.push('動画を追加');
+      changes.push({name:item.name,details});
+      continue;
+    }
     const details = [];
     if (section !== old.section) details.push(`分類 · ${old.section} → ${section}`);
     if (item.name !== old.item.name) details.push(`作品名 · ${old.item.name} → ${item.name}`);

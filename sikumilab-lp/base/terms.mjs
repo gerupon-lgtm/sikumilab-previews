@@ -1,5 +1,5 @@
 // © 2026 SIKUMI LAB — SITE BASE
-import { VERSION, readWorkspace, stageTerms, discardWork, describeWork, applyWork } from './catalog.mjs?v=20261212-lp-1';
+import { VERSION, readWorkspace, stageTerms, discardWork, describeWork, applyWork } from './catalog.mjs?v=20261212-lp-2';
 
 const get=id=>document.getElementById(id);
 const form=get('editor-form'), editor=get('editor'), confirmation=get('confirmation');

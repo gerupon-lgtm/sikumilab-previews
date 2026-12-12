@@ -6,15 +6,15 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex">
   <title>制作記録の編集 | シクミラボ</title>
-  <link rel="icon" href="favicon.svg?v=20261212-lp-1" type="image/svg+xml">
-  <link rel="stylesheet" href="base/admin.css?v=20261212-lp-1">
-  <script type="module" src="base/admin.mjs?v=20261212-lp-1"></script>
+  <link rel="icon" href="favicon.svg?v=20261212-lp-2" type="image/svg+xml">
+  <link rel="stylesheet" href="base/admin.css?v=20261212-lp-2">
+  <script type="module" src="base/admin.mjs?v=20261212-lp-2"></script>
 </head>
 <body>
   <header class="mast"><div class="wrap actions"><div class="brand">SITE BASE <small>by SIKUMI LAB</small></div><nav class="actions" aria-label="設定メニュー"><a href="terms.html">用語マスタ</a><a href="./" target="_blank" rel="noopener">LPの表示 ↗</a></nav></div></header>
   <main class="wrap">
     <h1>制作記録の編集</h1>
-    <p class="muted">この検証版の編集結果は、同じブラウザで確認できます。</p>
+    <p class="muted">この検証版の編集結果と選んだファイルは、このブラウザに保存されます。</p>
     <section class="work" aria-label="作業一覧">
       <div><strong id="work-title">読み込み中</strong><p>編集を作業一覧にまとめ、確認してから反映します。</p></div>
       <div class="actions"><button id="review" class="primary" disabled>変更内容を確認</button><button id="discard" disabled>未反映の変更を取り消す</button></div>
@@ -24,7 +24,8 @@
       <summary>トップの写真</summary>
       <form id="hero-form" class="fields">
         <label>写真のパスまたはHTTPSのURL<input id="hero-image" maxlength="2000" placeholder="初期画像を使う"></label>
-        <p class="muted">空欄に戻すと初期画像を使います。写真の中央を表示枠に合わせて切り抜きます。</p>
+        <div id="hero-file-field"></div>
+        <p class="muted media-help">JPEG・PNG・WebP、8MBまで。選んだ写真を外してパス・URLも空欄にすると初期画像に戻ります。写真は中央を基準に表示します。</p>
         <div class="actions"><button id="stage-hero" type="submit" disabled>写真を作業一覧へ追加</button></div>
       </form>
     </details>

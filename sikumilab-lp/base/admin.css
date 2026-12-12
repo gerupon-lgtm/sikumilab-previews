@@ -11,3 +11,10 @@ dialog{width:min(calc(100% - 20px),720px);max-height:calc(100dvh - 20px);border:
 .page-photo{padding:10px 12px;border:1px solid var(--line);border-radius:7px;background:white}
 .page-photo summary{cursor:pointer;font-weight:700}
 .page-photo form{margin-top:10px}
+.media-field{display:grid;gap:6px;min-width:0;overflow-wrap:anywhere}
+.file-picker{display:grid;gap:4px;font-size:.9rem}
+.file-picker input{width:100%;font-size:.875rem}
+.media-selection{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.875rem}
+.media-selection button{margin-left:auto}
+.media-selection img{width:64px;height:46px;object-fit:contain;border:1px solid var(--line);border-radius:4px}
+.media-help{font-size:.875rem;line-height:1.5}
