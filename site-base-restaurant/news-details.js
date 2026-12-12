@@ -1,5 +1,6 @@
 // © 2026 SIKUMI LAB — SITE BASE
-import {detailImage} from './item-details.js?v=20261212-2';
+import {detailImage} from './item-details.js?v=20261212-3';
+import {detailVideo,loadDetailVideo,resetVideo} from './media.js?v=20261212-3';
 export function newsList(news,esc,renderBadges) {
   return news.map(n=>`<article class="news-card ${n.featured?'featured':''}"><h3><button class="news-title" data-news="${esc(n.id)}" aria-expanded="false" aria-controls="news-detail"><span class="news-title-label"><span>${esc(n.name)}</span>${n.featured?'<span class="badge">ピックアップ</span>':''}${renderBadges(n)}</span><span class="news-open-icon" aria-hidden="true">＋</span></button></h3></article>`).join('')||'<p>現在掲載中のお知らせはありません。</p>';
 }
@@ -8,7 +9,9 @@ export const newsDetailShell = '<section id="news-detail" class="news-detail" ro
 
 let activeTrigger=null;
 export function closeNewsDetail(restoreFocus=false) {
-  document.querySelector('#news-detail')?.setAttribute('hidden','');
+  const panel=document.querySelector('#news-detail');
+  resetVideo(panel?.querySelector('.entry-video video'));
+  panel?.setAttribute('hidden','');
   activeTrigger?.setAttribute('aria-expanded','false');
   if(restoreFocus&&activeTrigger?.isConnected)activeTrigger.focus({preventScroll:true});
   activeTrigger=null;
@@ -25,10 +28,11 @@ export function bindNewsDetails(news,{esc,lines,imgSrc,badges,displayDate,imageF
     panel.querySelector('h2').textContent=article.name;
     const body=panel.querySelector('.news-detail-content');
     const expand=imageFit(article)==='contain';
-    body.innerHTML=`<div class="news-detail-meta"><time>${displayDate(article.articleAt)}</time>${article.featured?'<span>ピックアップ</span>':''}${badges(article)}</div><div class="detail-layout${article.image?' has-media':''}">${detailImage(article,{esc,imgSrc,expand,className:expand?'full-media':''})}<div class="detail-copy"><p class="pre">${lines(article.body)}</p></div></div>`;
+    body.innerHTML=`<div class="news-detail-meta"><time>${displayDate(article.articleAt)}</time>${article.featured?'<span>ピックアップ</span>':''}${badges(article)}</div><div class="detail-layout${article.image?' has-media':''}">${detailImage(article,{esc,imgSrc,expand,className:expand?'full-media':''})}<div class="detail-copy"><p class="pre">${lines(article.body)}</p></div></div>${detailVideo(article.videoSrc)}`;
     const mediaButton=body.querySelector('[data-expand-media]');
     if(mediaButton)mediaButton.onclick=()=>openMedia(mediaButton);
     panel.hidden=false;trigger.setAttribute('aria-expanded','true');
+    loadDetailVideo(body,article.videoSrc);
     body.tabIndex=0;
     body.scrollTop=0;
     panel.querySelector('.news-detail-close').focus({preventScroll:true});

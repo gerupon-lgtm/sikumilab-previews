@@ -96,6 +96,14 @@ dialog.item-detail{position:fixed;inset:0;margin:auto;width:min(600px,calc(100vw
 .item-category-filter select{width:100%;min-height:44px}
 .item-card h4{font-size:20px;line-height:1.5;margin:0}
 .item-card .full-media,.item-detail-content .full-media,.news-detail-content .full-media{object-fit:contain;background:var(--pale)}
+.entry-video{margin-top:16px}
+.entry-video video,.video-field video{display:block;width:100%;max-height:min(360px,55dvh);object-fit:contain;background:#162422;border-radius:6px}
+.video-field{min-width:0;border:1px solid var(--line);margin:16px 0;padding:12px;border-radius:6px}
+.video-field legend{padding:0 6px;font-weight:600}
+.video-field input{width:100%;min-width:0}
+.video-field video{max-width:420px;margin-bottom:10px}
+.video-field video[hidden]{display:none}
+.video-field .error:empty{display:none}
 .news-detail-top{justify-content:space-between}
 .news-detail-content .detail-copy,.item-detail-content .detail-copy{min-width:0}
 .news-detail-content:focus-visible,.item-detail-content:focus-visible{outline:2px solid var(--green);outline-offset:-2px}

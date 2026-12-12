@@ -1,12 +1,13 @@
 // © 2026 SIKUMI LAB — SITE BASE
-import {VERSION,PROFILES,clone,read as readLocal,readAll,save,seed,stateOf,hasNew,publishedNews,orderedNews,newsDateOrder,displayDate,dateInput,preparePublication,badgeIds,badgeLabels,badgeLength,customBadgeText,WORK_KEY,publicPart,workChanged,readWork,saveWork,prepareWork} from './model.js?v=20261212-2';
-import {CONDITIONS, CONDITIONS_REVISION} from './conditions.js?v=20261212-2';
-import {itemCategoriesEnabled,itemGroups,categoriesOf,categoryChanges,validateCategories,CATEGORY_NAME_LIMIT,CATEGORY_LIMIT} from './model.js?v=20261212-2';
-import {newsList,newsDetailShell,bindNewsDetails,closeNewsDetail} from './news-details.js?v=20261212-2';
-import {itemCards,itemDetailShell,bindItemDetails,closeItemDetail,mediaViewerShell,bindMediaViewer} from './item-details.js?v=20261212-2';
-import {PAGE_IMAGE_SLOTS,BADGE_OPTIONS,CUSTOM_BADGE_LIMIT,ITEM_IMAGE_FIT,NEWS_IMAGE_FIT} from './site-config.js?v=20261212-2';
-import {attachReorder} from './reorder.js?v=20261212-2';
-import {CONNECTED,CONNECTED_PROFILES,readShared,loadShared,publishShared,submitSharedInquiry,updateSharedInquiry,retrySharedInquiry,sharedHistory,retrySharedPublication} from './connection.js?v=20261212-2';
+import {VERSION,PROFILES,clone,read as readLocal,readAll,save,seed,stateOf,hasNew,publishedNews,orderedNews,newsDateOrder,displayDate,dateInput,preparePublication,badgeIds,badgeLabels,badgeLength,customBadgeText,WORK_KEY,publicPart,workChanged,readWork,saveWork,prepareWork} from './model.js?v=20261212-3';
+import {CONDITIONS, CONDITIONS_REVISION} from './conditions.js?v=20261212-3';
+import {itemCategoriesEnabled,itemGroups,categoriesOf,categoryChanges,validateCategories,CATEGORY_NAME_LIMIT,CATEGORY_LIMIT} from './model.js?v=20261212-3';
+import {newsList,newsDetailShell,bindNewsDetails,closeNewsDetail} from './news-details.js?v=20261212-3';
+import {itemCards,itemDetailShell,bindItemDetails,closeItemDetail,mediaViewerShell,bindMediaViewer} from './item-details.js?v=20261212-3';
+import {PAGE_IMAGE_SLOTS,BADGE_OPTIONS,CUSTOM_BADGE_LIMIT,ITEM_IMAGE_FIT,NEWS_IMAGE_FIT} from './site-config.js?v=20261212-3';
+import {attachReorder} from './reorder.js?v=20261212-3';
+import {previewVideo,resetVideo,saveLocalVideo,validateVideoFile} from './media.js?v=20261212-3';
+import {CONNECTED,CONNECTED_PROFILES,readShared,loadShared,publishShared,submitSharedInquiry,updateSharedInquiry,retrySharedInquiry,sharedHistory,retrySharedPublication} from './connection.js?v=20261212-3';
 const read=profile=>CONNECTED?(readShared()||seed(profile)):readLocal(profile);
 const profile=new URLSearchParams(location.search).get('profile');
 const profiles=Object.entries(PROFILES).filter(([id])=>!CONNECTED||CONNECTED_PROFILES.includes(id));
@@ -26,7 +27,7 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const lines=v=>esc(String(v??'').replaceAll('\\n','\n'));
 const link=(file,hash='')=>`./${file}?profile=${selected}${CONNECTED&&page==='admin'&&file==='index.html'?'&preview=1':''}${hash}`;
 const now=()=>Number(localStorage.getItem('site-base-demo-clock'))||Date.now();
-const imgSrc=v=>String(v||'').match(/^(\/media\/[a-f0-9]{64}|\.\/assets\/[a-z-]+\.svg|data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+)$/)?v:'./assets/atelier.svg';
+const imgSrc=v=>String(v||'').match(/^(\/media\/[a-f0-9]{64}|\.\/assets\/(?:[a-z-]+\.svg|restaurant-menu\.png)|data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+)$/)?v:'./assets/atelier.svg';
 function toast(message){document.querySelector('#toast').textContent=message;clearTimeout(toast.timer);toast.timer=setTimeout(()=>document.querySelector('#toast').textContent='',6000);}
 function persist(next,message='このブラウザに保存しました。',immediate=false) {
  if(page==='admin'&&!immediate){const base=work?.base||clone(published);content=clone(next);content.lastUpdated=base.lastUpdated;work={base,draft:clone(content)};try{saveWork(selected,workChanged(base,content)?work:null);render();toast('作業内容に追加しました。最後に「変更内容を確認」からまとめて反映してください。');return true;}catch{render();toast('作業内容を保存できませんでした。画面内に残しています。容量や保存設定をご確認ください。');return false;}}
@@ -75,6 +76,7 @@ function groupedReview(base,snapshot,prepared){
    if(!old||orderChanged)rows.push([categorized?'カテゴリ内の表示順':'表示順',old?`${beforePosition+1}番目`:'なし',`${afterPosition+1}番目`]);
    for(const [field,title]of [['name','名称'],['price','価格'],['body','本文'],['hidden','表示状態'],['published','公開設定'],['startAt','公開日時'],['endAt','終了日時'],['newEnabled','NEW'],['newMode','NEWの消し方'],['featured','ピックアップ'],['kind','種類'],['articleAt','記事日付']])if(old?old[field]!==item[field]:item[field]!=null&&item[field]!==''&&(field==='newMode'?item.newEnabled:field==='published'?!item.published:typeof item[field]==='boolean'?item[field]:true))rows.push([title,reviewValue(field,old?.[field]),reviewValue(field,item[field])]);
     if(old?old.image!==item.image:Boolean(item.image))rows.push(['写真',old?.image?'写真あり':'写真なし',item.image?'写真あり':'写真なし（画像枠を省く）']);
+    if((old?.videoSrc??'')!==(item.videoSrc??''))rows.push(['動画',old?.videoSrc?'動画あり':'動画なし',item.videoSrc?(old?.videoSrc?'差し替え':'追加'):'取り外し']);
     if((old?.imageFit??'')!==(item.imageFit??'')){
       const fitLabel=fit=>({cover:'中央で切り抜く',contain:'全体を表示'})[fit]??'サイトの既定';
       rows.push(['画像の表示',fitLabel(old?.imageFit),fitLabel(item.imageFit)]);
@@ -305,7 +307,7 @@ const sorted=newsDateOrder(content.news);
 if(JSON.stringify(sorted.map(n=>n.id))===JSON.stringify(orderedNews(content).map(n=>n.id))){toast('すでに投稿日が新しい順です。');return;}
 const c=clone(content);c.news=sorted;c.newsOrderMode='manual';persist(c);
 }
-function closeDialog(){dialogGuard=null;dialog.close();document.body.style.overflow='';editorDraft=null;dialog.classList.remove('compact-review');}
+function closeDialog(){dialogGuard=null;resetVideo(dialog.querySelector('#video-preview'));dialog.close();document.body.style.overflow='';editorDraft=null;dialog.classList.remove('compact-review');}
 function askExit({apply,discard,title='編集を終了しますか？',applyLabel='変更内容を確認',discardLabel='入力を破棄して閉じる',message='「変更内容を確認」で作業一覧へ追加し、最後の確認へ進みます。「入力を破棄して閉じる」は、この画面の入力だけを取り消します。作業一覧へ追加済みの内容は残ります。'}){
  if(exitPrompt)return;
  const previous=document.activeElement,previousOverflow=document.body.style.overflow;document.body.style.overflow='hidden';exitPrompt=document.createElement('dialog');exitPrompt.className='exit-confirm';exitPrompt.setAttribute('aria-labelledby','exit-title');
@@ -316,7 +318,7 @@ function askExit({apply,discard,title='編集を終了しますか？',applyLabe
  for(const id of ['exit-keep','exit-back'])exitPrompt.querySelector('#'+id).onclick=dismiss;
  exitPrompt.addEventListener('cancel',e=>{e.preventDefault();dismiss();});exitPrompt.addEventListener('click',e=>{if(e.target===exitPrompt)dismiss();});
 }
-function requestDialogClose(){if(saving){toast('保存処理中です。完了するまでお待ちください。');return;}if(dialogGuard?.dirty())askExit(dialogGuard);else closeDialog();}
+function requestDialogClose(){if(saving||dialogGuard?.busy?.()){toast('保存処理中です。完了するまでお待ちください。');return;}if(dialogGuard?.dirty())askExit(dialogGuard);else closeDialog();}
 function frameDialog(){
  dialog.classList.add('framed-dialog');
  const form=dialog.querySelector('form'),host=form||dialog,actions=host.querySelector('.sticky-actions'),body=document.createElement('div');body.className='dialog-scroll';body.tabIndex=0;body.setAttribute('aria-label','編集・確認内容');
@@ -327,7 +329,7 @@ function frameDialog(){
 }
 function fitDialog(){const v=window.visualViewport;dialog.style.setProperty('--modal-viewport-height',`${v?.height??innerHeight}px`);dialog.style.setProperty('--modal-viewport-top',`${v?.offsetTop??0}px`);}
 window.visualViewport?.addEventListener('resize',fitDialog);window.visualViewport?.addEventListener('scroll',fitDialog);window.addEventListener('resize',fitDialog);
-function openDialog(html){dialogGuard=null;dialog.classList.remove('compact-review');dialog.innerHTML=html;frameDialog();fitDialog();document.body.style.overflow='hidden';if(!dialog.open)dialog.showModal();dialog.querySelectorAll('[data-close]').forEach(b=>b.onclick=requestDialogClose);}
+function openDialog(html){dialogGuard=null;resetVideo(dialog.querySelector('#video-preview'));dialog.classList.remove('compact-review');dialog.innerHTML=html;frameDialog();fitDialog();document.body.style.overflow='hidden';if(!dialog.open)dialog.showModal();dialog.querySelectorAll('[data-close]').forEach(b=>b.onclick=requestDialogClose);}
 dialog.addEventListener('cancel',e=>{e.preventDefault();requestDialogClose();});
 dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)requestDialogClose();}});
 window.addEventListener('beforeunload',e=>{if(page==='admin'&&!authorizedExit&&hasPending()){e.preventDefault();e.returnValue='';}});
@@ -353,15 +355,38 @@ if(persist(c)){closeDialog();return true;}return false;
 };
 const initial=formValue(form),initialSrc=next.src;dialogGuard={dirty:()=>busy||initial!==formValue(form)||initialSrc!==next.src,apply:()=>{if(busy)return toast('写真の処理が終わってから確認してください。');if(form.onsubmit({preventDefault(){}}))confirmWork();},discard:closeDialog};
 }
+const videoField=`<fieldset class="video-field"><legend>動画（任意）</legend><label class="field"><span>動画ファイルを選ぶ</span><input id="video-file" type="file" accept="video/mp4,video/webm,.mp4,.webm"><span class="small muted">MP4またはWebM / 20MB以下。掲載・お知らせの詳細画面で再生できます。</span></label><video id="video-preview" controls playsinline preload="metadata" aria-label="選択中の動画" hidden></video><button type="button" id="video-remove" hidden>動画を外す</button><p class="error" id="video-error" role="alert"></p></fieldset>`;
+
 function openEditor(kind,id,draft=null){const before=content[kind].find(i=>i.id===id);const item=draft||clone(before||{id:crypto.randomUUID(),name:'',price:'',body:'',image:'',kind:'お知らせ',articleAt:now(),published:false,hidden:false,startAt:null,endAt:null,newEnabled:false,newMode:'auto',featured:false,badges:[],customBadge:'',customBadgeEnabled:false});editorDraft=item;
 openDialog(`<div class="dialog-top"><h2 id="dialog-title">${before?'掲載内容を編集':'新しく追加'}</h2><button data-close aria-label="編集を閉じる">閉じる</button></div><form id="editor-form">${field('name','名称・タイトル',item.name,'text','required maxlength="100"')}${kind==='items'?field('price','価格（空欄なら表示しない）',item.price,'text','maxlength="100" placeholder="2,800円 / 月額 / 要相談"'):''}${kind==='items'?categoryField(item):''}${textArea('body','紹介文・本文',item.body,'maxlength="2000"')}${kind==='news'?`<div class="field-grid"><label class="field"><span>種類</span><select name="kind"><option ${item.kind==='お知らせ'?'selected':''}>お知らせ</option><option ${item.kind==='キャンペーン'?'selected':''}>キャンペーン</option></select></label>${field('articleAt','記事の日付',dateInput(item.articleAt).slice(0,10),'date','required')}</div><label class="check"><input name="featured" type="checkbox" ${item.featured?'checked':''}>ピックアップ（先頭に固定・複数設定可）</label>`:''}<label class="field"><span>写真（任意）</span><input id="photo-file" type="file" accept="image/jpeg,image/png,image/webp"><img class="preview-photo" id="photo-preview" ${item.image?`src="${imgSrc(item.image)}"`:"hidden"} alt="選択中の写真"><span class="small muted">JPEG・PNG・WebP / 最大8MB。容量を整えて保存します。</span></label>${imageFitField(item)}<button type="button" id="photo-remove" ${item.image?"":"hidden"}>写真を外す</button><p class="small muted">写真なしでも掲載できます。写真がなければ画像の枠も表示しません。</p><fieldset class="editor-options badge-options"><legend>表示するバッジ（複数選択）</legend><div class="badge-choices">${BADGE_OPTIONS.map(option=>`<label class="check"><input type="checkbox" name="badges" value="${option.id}" ${badgeIds(item).includes(option.id)?'checked':''}>${esc(option.label)}</label>`).join('')}<label class="check"><input type="checkbox" name="customBadgeEnabled" id="custom-badge-enabled" ${item.customBadgeEnabled?'checked':''}>自由入力を付ける</label><label class="check"><input id="new-enabled" name="newEnabled" type="checkbox" ${item.newEnabled?'checked':''}>NEWを付ける</label></div>${field('customBadge',`自由入力（全角${CUSTOM_BADGE_LIMIT}文字まで・1つ）`,item.customBadge,'text','maxlength="60" placeholder="例：予約限定" aria-describedby="custom-badge-count"')}<p id="custom-badge-count" class="small muted" aria-live="polite"></p><p class="small muted">選択したバッジを表示します。「終了」も表示用の言葉で、掲載期間は下で設定します。NEW以外はチェックを外すまで残ります。</p><h3>NEWの表示期間</h3><label class="field" id="new-mode-field" ${item.newEnabled?'':'hidden'}><span>消し方</span><select name="newMode"><option value="auto" ${item.newMode==='auto'?'selected':''}>${content.days}日後に自動で消す</option><option value="manual" ${item.newMode==='manual'?'selected':''}>手動で外すまで残す</option></select></label>${before?.firstPublishedAt?'<label class="check" id="reapply-field"><input name="reapply" type="checkbox">今回の公開でNEWを付け直す（期間を再開）</label>':''}<p class="small muted">付けない場合は表示しません。通常の編集では表示期間を延ばしません。</p></fieldset><div class="editor-options"><h3>掲載する期間</h3><div class="field-grid">${field('startAt','公開日時（空欄なら今すぐ）',item.startAt?dateInput(item.startAt):'','datetime-local')}${field('endAt','終了日時（空欄なら終了なし）',item.endAt?dateInput(item.endAt):'','datetime-local')}</div><p class="small muted">日時は端末の時刻で入力してください。現在の表示確認時刻：${displayDate(now(),true)}</p><label class="check"><input name="hidden" type="checkbox" ${item.hidden?'checked':''}>非表示にする</label></div><p class="error" id="editor-error" role="alert"></p><div class="actions sticky-actions"><button type="button" data-close>キャンセル</button><button type="button" id="save-draft" aria-label="下書きとして作業一覧へ追加">下書きを一覧へ</button><button class="primary" type="submit" aria-label="編集内容を作業一覧へ追加">作業一覧へ追加</button></div></form>`);
 const form=dialog.querySelector('#editor-form');if(form.elements.reapply)form.elements.reapply.checked=Boolean(item.reapplyNew);form.querySelector('#new-enabled').onchange=e=>{form.querySelector('#new-mode-field').hidden=!e.target.checked;};
+form.querySelector('#photo-remove').nextElementSibling.insertAdjacentHTML('afterend',videoField);
+const videoInput=form.querySelector('#video-file'),videoPreview=form.querySelector('#video-preview'),videoRemove=form.querySelector('#video-remove'),videoError=form.querySelector('#video-error');
+let pendingVideo=null,videoBusy=false;
+function refreshVideo(){
+  const source=pendingVideo||item.videoSrc;
+  videoRemove.hidden=!source;
+  videoError.textContent='';
+  previewVideo(videoPreview,source,message=>{videoError.textContent=message;});
+}
+videoInput.onchange=()=>{
+  const file=videoInput.files[0];
+  if(!file)return;
+  try{
+    validateVideoFile(file);
+    pendingVideo=file;
+    refreshVideo();
+  }catch(error){videoError.textContent=error.message;}
+  videoInput.value='';
+};
+videoRemove.onclick=()=>{pendingVideo=null;delete item.videoSrc;refreshVideo();};
+refreshVideo();
 const customInput=form.elements.customBadge,customEnabled=form.elements.customBadgeEnabled;
 function validateCustom(){let error='';try{const text=customBadgeText(customInput.value);if(customEnabled.checked&&!text)error='自由入力バッジの文字を入力してください。';}catch(err){error=err.message;}customInput.setCustomValidity(error);form.querySelector('#custom-badge-count').textContent=`${badgeLength(customInput.value.trim().normalize('NFC'))} / ${CUSTOM_BADGE_LIMIT}文字`;}
 customInput.addEventListener('input',validateCustom);customInput.addEventListener('compositionend',validateCustom);customEnabled.addEventListener('change',validateCustom);validateCustom();
 form.querySelector('#photo-remove').onclick=()=>{item.image='';const preview=form.querySelector('#photo-preview');preview.hidden=true;preview.removeAttribute('src');form.querySelector('#photo-file').value='';form.querySelector('#photo-remove').hidden=true;};
 let photoBusy=false;form.querySelector('#photo-file').onchange=async e=>{if(!e.target.files[0])return;photoBusy=true;form.querySelector('#editor-error').textContent='写真を処理しています…';try{const value=await optimizePhoto(e.target.files[0]);if(!form.isConnected)return;item.image=value;form.querySelector('#photo-preview').src=value;form.querySelector('#photo-preview').hidden=false;form.querySelector('#photo-remove').hidden=false;form.querySelector('#editor-error').textContent='';}catch(err){form.querySelector('#editor-error').textContent=err.message;}finally{photoBusy=false;}};
-function submit(publish){validateCustom();if(!form.reportValidity())return;if(photoBusy){form.querySelector('#editor-error').textContent='写真の処理が終わってから確認してください。';return;}
+async function submit(publish){validateCustom();if(!form.reportValidity())return;if(photoBusy||videoBusy){form.querySelector('#editor-error').textContent='写真・動画の処理が終わってから確認してください。';return;}
 const f=new FormData(form);const next={...item,name:String(f.get('name')).trim(),body:String(f.get('body')).trim(),price:kind==='items'?String(f.get('price')).trim():'',badges:badgeIds({badges:f.getAll('badges')}),customBadge:badgeLength(String(f.get('customBadge')).trim().normalize('NFC'))<=CUSTOM_BADGE_LIMIT?customBadgeText(f.get('customBadge')):'',customBadgeEnabled:f.has('customBadgeEnabled'),newEnabled:f.has('newEnabled'),newMode:f.get('newMode'),hidden:f.has('hidden'),startAt:editedTime(f.get('startAt'),item.startAt),endAt:editedTime(f.get('endAt'),item.endAt)};
 if(!next.name){form.querySelector('#editor-error').textContent='名称を入力してください。';return;}
  if(kind==='items'&&useCategories)next.categoryId=String(f.get('categoryId')??'');
@@ -371,6 +396,18 @@ if(kind==='news'){next.kind=f.get('kind');next.featured=f.has('featured');const 
 const final={...next,published:publish,reapplyNew:f.has('reapply')&&next.newEnabled};
 if(final.endAt&&final.endAt<=(final.startAt||now())){form.querySelector('#editor-error').textContent='終了日時は公開日時より後にしてください。';return;}
 if(!before&&kind==='news'&&content.news.length>=20){toast('お知らせは非表示を含め20件までです。');return;}
+ if(pendingVideo){
+  videoBusy=true;
+  videoInput.disabled=true;
+  videoRemove.disabled=true;
+  try{
+   final.videoSrc=await saveLocalVideo(pendingVideo);
+   if(!form.isConnected||!dialog.open)return;
+   item.videoSrc=final.videoSrc;
+   pendingVideo=null;
+  }catch(error){videoError.textContent=error.message;return;}
+  finally{videoBusy=false;videoInput.disabled=false;videoRemove.disabled=false;}
+ }
  const c=clone(content);
  if(kind==='news'){c.news=orderedNews(content);c.newsOrderMode='manual';}
  const index=c[kind].findIndex(i=>i.id===final.id);
@@ -378,7 +415,8 @@ if(!before&&kind==='news'&&content.news.length>=20){toast('お知らせは非表
  if(kind==='items'&&useCategories)itemCategory=final.categoryId;
  if(persist(c)){closeDialog();return true;}return false;
 }
-const initial=formValue(form),initialImage=item.image;dialogGuard={dirty:()=>photoBusy||initial!==formValue(form)||initialImage!==item.image,apply:()=>{if(submit(true))confirmWork();},discard:closeDialog};
+const initial=formValue(form),initialImage=item.image,initialVideo=item.videoSrc;
+dialogGuard={busy:()=>videoBusy,dirty:()=>photoBusy||videoBusy||Boolean(pendingVideo)||initial!==formValue(form)||initialImage!==item.image||initialVideo!==item.videoSrc,apply:async()=>{if(await submit(true))confirmWork();},discard:closeDialog};
 form.onsubmit=e=>{e.preventDefault();submit(true);};form.querySelector('#save-draft').onclick=()=>submit(false);
 }
 async function optimizePhoto(file){if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw new Error('JPEG・PNG・WebPの写真を選んでください。');if(file.size>8*1024*1024)throw new Error('写真は8MB以下で選んでください。');const bitmap=await createImageBitmap(file);try{const scale=Math.min(1,1600/Math.max(bitmap.width,bitmap.height));const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);return canvas.toDataURL('image/webp',.8);}finally{bitmap.close();}}

@@ -17,7 +17,7 @@ export const CUSTOM_BADGE_LIMIT = 6;
 export const ITEM_CATEGORIES = {
   enabled:false,
   initial:[],
-  demo:{restaurant:true},
+  demo:{restaurant:true,zakka:true},
 };
 // Photos fill the frame by default. Use 'contain' for images with text or diagrams.
 export const ITEM_IMAGE_FIT = 'cover';

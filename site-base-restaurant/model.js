@@ -1,14 +1,14 @@
 // © 2026 SIKUMI LAB — SITE BASE
-export const VERSION = '20261212-2';
-import {PAGE_IMAGE_SLOTS,BADGE_OPTIONS,CUSTOM_BADGE_LIMIT,ITEM_CATEGORIES} from './site-config.js?v=20261212-2';
-export const PROFILES = { shop: '小さなお店', school: '教室', service: 'サービス業', restaurant: '飲食店' };
+export const VERSION = '20261212-3';
+import {PAGE_IMAGE_SLOTS,BADGE_OPTIONS,CUSTOM_BADGE_LIMIT,ITEM_CATEGORIES} from './site-config.js?v=20261212-3';
+export const PROFILES = { shop: '小さなお店', school: '教室', service: 'サービス業', restaurant: '飲食店', zakka: '雑貨店' };
 export const STORAGE_KEY = 'site-base-display-sample-v1';
 export const CATEGORY_NAME_LIMIT = 50;
 export const CATEGORY_LIMIT = 100;
-const restaurantCategories = [
-  {id:'set-meals',name:'定食'}, {id:'noodles',name:'麺類'}, {id:'sushi',name:'寿司'},
-  {id:'sides',name:'おつまみ'}, {id:'drinks',name:'飲み物'},
-];
+const demoCategories = {
+  restaurant:[{id:'set-meals',name:'定食'},{id:'noodles',name:'麺類'},{id:'sushi',name:'寿司'},{id:'sides',name:'おつまみ'},{id:'drinks',name:'飲み物'}],
+  zakka:[{id:'tableware',name:'食器'},{id:'interior',name:'インテリア'},{id:'stationery',name:'文具'},{id:'fabrics',name:'布小物'}],
+};
 const day = 86400000;
 export const clone = value => structuredClone(value);
 const badgeSegments=new Intl.Segmenter('ja',{granularity:'grapheme'});
@@ -38,8 +38,9 @@ export function validateCategories(categories) {
 }
 export function categoriesOf(content) {
   if(Array.isArray(content.categories))return content.categories;
-  const restaurantDemo=content.profile==='restaurant'&&ITEM_CATEGORIES.enabled!==true&&ITEM_CATEGORIES.demo?.restaurant===true;
-  return validateCategories(restaurantDemo?restaurantCategories:ITEM_CATEGORIES.initial);
+  const initial=ITEM_CATEGORIES.enabled!==true&&ITEM_CATEGORIES.demo?.[content.profile]===true?
+    demoCategories[content.profile]??ITEM_CATEGORIES.initial:ITEM_CATEGORIES.initial;
+  return validateCategories(initial);
 }
 export function validateItemCategories(items,categories) {
   const categoryIds=new Set(categories.map(category=>category.id));
@@ -119,19 +120,24 @@ export function publishedNews(content,time) {
 export function seed(profile='shop', now=Date.now()) {
   const themes = {
     restaurant: {name:'食事処 こもれび',kind:'飲食店の見本',intro:'季節のごはんを、\nゆっくりと。',description:'定食から晩酌まで。\nその日の気分に合わせてお選びいただけます。',itemsLabel:'お品書き',category:'お食事・お飲み物',hours:'11:30〜14:30 / 17:00〜21:00',closed:'水曜日',names:['焼き魚定食','きつねうどん','握り寿司盛り合わせ','だし巻き卵','冷たい緑茶'],prices:['1,280円','780円','1,450円','520円','350円'],notes:['焼き魚にごはん、味噌汁、小鉢を添えて。','おだしを含んだ油揚げをのせたうどんです。','握り寿司を盛り合わせました。','おだしの香りを生かして焼き上げます。','お食事と一緒にどうぞ。']},
+    zakka: {name:'暮らしの雑貨 こもれび',kind:'雑貨店の見本',intro:'毎日に、\n小さなお気に入りを。',description:'食卓の器から、手紙を書く道具まで。\n日々の暮らしになじむ雑貨を集めました。',itemsLabel:'商品一覧',category:'暮らしの雑貨',hours:'火〜日 11:00〜18:00',closed:'月曜日',names:['朝のマグカップ','季節の花器','便箋と封筒','リネンのポーチ'],prices:['2,800円','3,200円','680円','1,500円'],notes:['手に馴染む、やわらかな丸み。','一輪を飾る時間を、暮らしに。','短い手紙に使いやすい便箋と封筒のセットです。','やわらかなリネンで仕立てた、小物入れです。']},
     shop: {name:'器と暮らし こもれび',kind:'小さなお店の見本',intro:'日々の暮らしに、\nひとつの好きなもの。',description:'毎日使うものだから、手に馴染むものを。\n器と暮らしの小さな道具を、ゆっくり選べるお店です。',itemsLabel:'器と道具',category:'暮らしの道具',hours:'火〜日 11:00〜18:00',closed:'月曜日',names:['朝のマグカップ','小さな取り皿','季節の花器'],prices:['2,800円','1,600円','3,200円'],notes:['手に馴染む、やわらかな丸み。','お菓子にも、副菜にも。','一輪を飾る時間を、暮らしに。']},
     school: {name:'暮らしのアトリエ こもれび',kind:'教室の見本',intro:'つくる時間を、\n暮らしの楽しみに。',description:'初めてでも、久しぶりでも。\n自分の手でつくる楽しさを、少人数の教室で。',itemsLabel:'レッスン',category:'教室のご案内',hours:'火〜土 10:00〜17:00',closed:'日曜日・月曜日',names:['はじめての器づくり','季節の花あしらい','暮らしの道具をつくる'],prices:['4,500円 / 回','3,500円 / 回','5,000円 / 回'],notes:['道具はすべて教室で用意します。','季節の素材に触れる、ゆったりした時間。','自分だけの道具を、じっくりと。']},
     service: {name:'暮らしの相談室 こもれび',kind:'サービス業の見本',intro:'暮らしを整える、\n小さなきっかけ。',description:'片づけや模様替え、毎日の使い心地。\n一人ひとりの暮らしに合わせて、一緒に考えます。',itemsLabel:'サービス',category:'ご相談のご案内',hours:'平日 10:00〜18:00',closed:'土曜日・日曜日',names:['はじめての暮らし相談','お部屋の見直し','継続サポート'],prices:['3,000円 / 60分','12,000円から','料金はご相談ください'],notes:['今のお困りごとをお聞きします。','使いやすさを一緒に見直します。','ご都合に合わせて、無理のないペースで。']}
   };
   const t=themes[profile];
   const restaurant=profile==='restaurant';
+  const zakka=profile==='zakka';
   const common={published:true,hidden:false,startAt:now-day,endAt:null,firstPublishedAt:now-day,newStartedAt:now-day,newMode:'auto',newEnabled:true,updatedAt:now-day,badges:[],customBadge:'',customBadgeEnabled:false};
   const categories=categoriesOf({profile});
   const items=t.names.map((name,i)=>{
-    const categoryId=restaurant?restaurantCategories[i]?.id:undefined;
+    const categoryId=demoCategories[profile]?.[i]?.id;
+    const image=restaurant?(i===1?'./assets/restaurant-menu.png':''):zakka?['./assets/cup.svg','./assets/vase.svg','',''][i]:`./assets/${i===1?'bowl':i===2?'vase':'cup'}.svg`;
+    const videoSrc=restaurant&&i===1?'./assets/restaurant-sample.mp4':zakka&&i===0?'./assets/shop-sample.mp4':'';
     return {
       ...common,id:`item-${i}`,name,price:t.prices[i],body:t.notes[i],
-      image:restaurant?'':`./assets/${i===1?'bowl':i===2?'vase':'cup'}.svg`,
+      image,...(videoSrc?{videoSrc}:{}),
+      ...(restaurant&&i===1?{imageFit:'contain'}:{}),
       ...(categories.some(category=>category.id===categoryId)?{categoryId}:{}),
       newEnabled:i!==2,newMode:i===1?'manual':'auto',badges:i===0?['recommended']:i===1?['limited-quantity']:[],
     };
