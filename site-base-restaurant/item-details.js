@@ -79,7 +79,9 @@ export function bindItemDetails(items,{esc,lines,imgSrc,badges,onOpen,imageFit,o
     closeItemDetail();onOpen?.();activePanel=panel;activeTrigger=trigger;
     panel.querySelector('#item-detail-title').textContent=item.name;
     const body=panel.querySelector('.item-detail-content');
-    body.innerHTML=`<div class="detail-layout${item.image?' has-media':''}">${detailImage(item,{esc,imgSrc,expand:imageFit(item)==='contain',className:'item-detail-photo'})}<div class="detail-copy"><div class="item-detail-badges">${badges(item)}</div>${item.body?`<p class="pre item-detail-description">${lines(item.body)}</p>`:''}${item.price?`<p class="price">${esc(item.price)}</p>`:''}</div></div>`;
+    const showFullImage=imageFit(item)==='contain';
+    const photoClass=showFullImage?'item-detail-photo full-media':'item-detail-photo';
+    body.innerHTML=`<div class="detail-layout${item.image?' has-media':''}">${detailImage(item,{esc,imgSrc,expand:showFullImage,className:photoClass})}<div class="detail-copy"><div class="item-detail-badges">${badges(item)}</div>${item.body?`<p class="pre item-detail-description">${lines(item.body)}</p>`:''}${item.price?`<p class="price">${esc(item.price)}</p>`:''}</div></div>`;
     const mediaButton=body.querySelector('[data-expand-media]');
     if(mediaButton)mediaButton.onclick=()=>openMedia(mediaButton);
     body.scrollTop=0;

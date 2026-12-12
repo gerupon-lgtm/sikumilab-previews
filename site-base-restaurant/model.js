@@ -1,6 +1,6 @@
 // © 2026 SIKUMI LAB — SITE BASE
-export const VERSION = '20261212-1';
-import {PAGE_IMAGE_SLOTS,BADGE_OPTIONS,CUSTOM_BADGE_LIMIT,ITEM_CATEGORIES} from './site-config.js?v=20261212-1';
+export const VERSION = '20261212-2';
+import {PAGE_IMAGE_SLOTS,BADGE_OPTIONS,CUSTOM_BADGE_LIMIT,ITEM_CATEGORIES} from './site-config.js?v=20261212-2';
 export const PROFILES = { shop: '小さなお店', school: '教室', service: 'サービス業', restaurant: '飲食店' };
 export const STORAGE_KEY = 'site-base-display-sample-v1';
 export const CATEGORY_NAME_LIMIT = 50;

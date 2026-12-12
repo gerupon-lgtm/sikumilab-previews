@@ -1,5 +1,5 @@
 // © 2026 SIKUMI LAB — SITE BASE
-import {detailImage} from './item-details.js?v=20261212-1';
+import {detailImage} from './item-details.js?v=20261212-2';
 export function newsList(news,esc,renderBadges) {
   return news.map(n=>`<article class="news-card ${n.featured?'featured':''}"><h3><button class="news-title" data-news="${esc(n.id)}" aria-expanded="false" aria-controls="news-detail"><span class="news-title-label"><span>${esc(n.name)}</span>${n.featured?'<span class="badge">ピックアップ</span>':''}${renderBadges(n)}</span><span class="news-open-icon" aria-hidden="true">＋</span></button></h3></article>`).join('')||'<p>現在掲載中のお知らせはありません。</p>';
 }

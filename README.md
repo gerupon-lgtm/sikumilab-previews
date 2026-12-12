@@ -6,6 +6,6 @@ GitHub Pagesで確認する表示・操作見本を、案件ごとのフォル�
 | --- | --- | --- |
 | シクミラボLP / SITE BASE | `sikumilab-lp/` | `20261212-lp-5` |
 | シクミラボLP / トップのデザイン比較 | `sikumilab-lp/designs.html` | `20261212-previews-5` |
-| SITE BASE / 飲食店のカテゴリ管理 | `site-base-restaurant/` | `20261212-1` |
+| SITE BASE / 飲食店のカテゴリ管理 | `site-base-restaurant/` | `20261212-2` |
 
 案件を追加したら、配信に必要なファイルを新しいフォルダへ置き、トップの一覧へリンクを追加します。ブラウザ内に変更を保存する見本は、案件ごとに固有の保存名を使います。

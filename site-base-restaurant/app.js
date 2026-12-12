@@ -1,12 +1,12 @@
 // © 2026 SIKUMI LAB — SITE BASE
-import {VERSION,PROFILES,clone,read as readLocal,readAll,save,seed,stateOf,hasNew,publishedNews,orderedNews,newsDateOrder,displayDate,dateInput,preparePublication,badgeIds,badgeLabels,badgeLength,customBadgeText,WORK_KEY,publicPart,workChanged,readWork,saveWork,prepareWork} from './model.js?v=20261212-1';
-import {CONDITIONS, CONDITIONS_REVISION} from './conditions.js?v=20261212-1';
-import {itemCategoriesEnabled,itemGroups,categoriesOf,categoryChanges,validateCategories,CATEGORY_NAME_LIMIT,CATEGORY_LIMIT} from './model.js?v=20261212-1';
-import {newsList,newsDetailShell,bindNewsDetails,closeNewsDetail} from './news-details.js?v=20261212-1';
-import {itemCards,itemDetailShell,bindItemDetails,closeItemDetail,mediaViewerShell,bindMediaViewer} from './item-details.js?v=20261212-1';
-import {PAGE_IMAGE_SLOTS,BADGE_OPTIONS,CUSTOM_BADGE_LIMIT,ITEM_IMAGE_FIT,NEWS_IMAGE_FIT} from './site-config.js?v=20261212-1';
-import {attachReorder} from './reorder.js?v=20261212-1';
-import {CONNECTED,CONNECTED_PROFILES,readShared,loadShared,publishShared,submitSharedInquiry,updateSharedInquiry,retrySharedInquiry,sharedHistory,retrySharedPublication} from './connection.js?v=20261212-1';
+import {VERSION,PROFILES,clone,read as readLocal,readAll,save,seed,stateOf,hasNew,publishedNews,orderedNews,newsDateOrder,displayDate,dateInput,preparePublication,badgeIds,badgeLabels,badgeLength,customBadgeText,WORK_KEY,publicPart,workChanged,readWork,saveWork,prepareWork} from './model.js?v=20261212-2';
+import {CONDITIONS, CONDITIONS_REVISION} from './conditions.js?v=20261212-2';
+import {itemCategoriesEnabled,itemGroups,categoriesOf,categoryChanges,validateCategories,CATEGORY_NAME_LIMIT,CATEGORY_LIMIT} from './model.js?v=20261212-2';
+import {newsList,newsDetailShell,bindNewsDetails,closeNewsDetail} from './news-details.js?v=20261212-2';
+import {itemCards,itemDetailShell,bindItemDetails,closeItemDetail,mediaViewerShell,bindMediaViewer} from './item-details.js?v=20261212-2';
+import {PAGE_IMAGE_SLOTS,BADGE_OPTIONS,CUSTOM_BADGE_LIMIT,ITEM_IMAGE_FIT,NEWS_IMAGE_FIT} from './site-config.js?v=20261212-2';
+import {attachReorder} from './reorder.js?v=20261212-2';
+import {CONNECTED,CONNECTED_PROFILES,readShared,loadShared,publishShared,submitSharedInquiry,updateSharedInquiry,retrySharedInquiry,sharedHistory,retrySharedPublication} from './connection.js?v=20261212-2';
 const read=profile=>CONNECTED?(readShared()||seed(profile)):readLocal(profile);
 const profile=new URLSearchParams(location.search).get('profile');
 const profiles=Object.entries(PROFILES).filter(([id])=>!CONNECTED||CONNECTED_PROFILES.includes(id));

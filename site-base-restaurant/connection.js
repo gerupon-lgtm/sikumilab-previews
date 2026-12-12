@@ -1,5 +1,5 @@
 // © 2026 SIKUMI LAB — Shared storage adapter; no credentials in the browser.
-import {CONNECTED, API_ROOT, CONNECTED_PROFILES} from './runtime.js?v=20261212-1';
+import {CONNECTED, API_ROOT, CONNECTED_PROFILES} from './runtime.js?v=20261212-2';
 export {CONNECTED, CONNECTED_PROFILES};
 let cache;
 const copy=value=>structuredClone(value);
