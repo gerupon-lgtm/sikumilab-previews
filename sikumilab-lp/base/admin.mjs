@@ -1,7 +1,7 @@
 // © 2026 SIKUMI LAB — SITE BASE
-import { VERSION, DEFAULT_HERO_IMAGE, readWorkspace, stageSections, stageHeroImage, applyWork, discardWork, describeWork, webUrl, mediaPath } from './catalog.mjs?v=20261212-lp-2';
-import { getUpload, isUpload, prepareUpload, storeUploads } from './media.mjs?v=20261212-lp-2';
-import { attachReorder } from './reorder.mjs?v=20261212-lp-2';
+import { VERSION, DEFAULT_HERO_IMAGE, CATEGORY_TITLE_LIMIT, readWorkspace, stageSections, stageCategories, stageHeroImage, applyWork, discardWork, describeWork, webUrl, mediaPath } from './catalog.mjs?v=20261212-lp-3';
+import { getUpload, isUpload, prepareUpload, storeUploads } from './media.mjs?v=20261212-lp-3';
+import { attachReorder } from './reorder.mjs?v=20261212-lp-3';
 
 const get = id => document.getElementById(id);
 const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({
@@ -16,8 +16,10 @@ const checkbox = (name,label,value) => `<label class="check"><input type="checkb
 const option = (section,id) => `<option value="${escape(section.id)}" ${section.id===id ? 'selected' : ''}>${escape(section.title)}</option>`;
 const long = {multiline:true, limit:5000};
 const editor = get('editor');
+const categoryEditor = get('category-editor');
 const confirmDialog = get('confirmation');
 let workspace, categoryId, activeEdit, initialFields;
+let editingCategoryId;
 let heroField, workMedia = {};
 const sections = () => workspace.work?.sections ?? workspace.published.sections;
 const section = () => sections().find(row => row.id===categoryId);
@@ -138,7 +140,10 @@ function attachMediaField({host,input,id,label,kind='image',multiple=false,initi
 }
 
 function render() {
-  get('category').innerHTML=sections().map(row=>option(row,categoryId)).join('');
+  const rows=sections();
+  if (!section()) categoryId=rows[0].id;
+  get('category').innerHTML=rows.map(row=>option(row,categoryId)).join('');
+  renderCategories(rows);
   get('work-title').textContent=workspace.work ? '未反映の変更があります' : 'LPの表示と同じ内容です';
   get('review').disabled=get('discard').disabled=!workspace.work;
   const items=section().items;
@@ -152,6 +157,44 @@ function render() {
         <button type="button" data-action="down" aria-label="${escape(item.name)}を下へ" ${i===items.length-1 ? 'disabled' : ''}>↓</button>
       </div>
     </article>`).join('') || '<p>この分類に作品はありません。</p>';
+}
+
+function renderCategories(rows) {
+  get('category-list').innerHTML=rows.map(({id,title,items},index)=>`
+    <article class="item-row category-row" data-id="${escape(id)}" data-index="${index}" role="listitem">
+      <div><h3>${escape(title)}</h3><p>${items.length}件</p></div>
+      <div class="actions row-controls">
+        <button type="button" data-category-action="edit" aria-label="${escape(title)}の名前を変える">改名</button>
+        <button type="button" data-category-action="up" aria-label="${escape(title)}を上へ" ${index===0 ? 'disabled' : ''}>↑</button>
+        <button type="button" data-category-action="down" aria-label="${escape(title)}を下へ" ${index===rows.length-1 ? 'disabled' : ''}>↓</button>
+      </div>
+    </article>`).join('');
+}
+
+function stageCategoryChanges(next) {
+  workspace=stageCategories(workspace,next);
+  render();
+  message(workspace.work ? 'カテゴリの変更を作業一覧に保存しました。' : '反映済みの内容と同じになりました。');
+}
+
+function openCategoryEditor(category) {
+  editingCategoryId=category?.id;
+  get('category-editor-title').textContent=category ? 'カテゴリ名を変更' : 'カテゴリを追加';
+  get('category-error').textContent='';
+  get('category-form').elements.title.value=category?.title ?? '';
+  categoryEditor.showModal();
+  get('category-form').elements.title.focus();
+}
+
+function reorderCategories(from,to) {
+  const next=sections().slice();
+  if (from<0 || to<0 || from>=next.length || to>=next.length || from===to) return;
+  const [category]=next.splice(from,1);
+  next.splice(to,0,category);
+  stageCategoryChanges(next);
+  const row=get('category-list').children[to];
+  const button=row.querySelector(`[data-category-action="${to>from ? 'down' : 'up'}"]:enabled`);
+  (button ?? row.querySelector('[data-category-action="edit"]')).focus({preventScroll:true});
 }
 
 function renderHeroForm() {
@@ -317,10 +360,11 @@ function closeEditor() {
 }
 
 get('build-version').textContent=`検証版 ${VERSION}`;
+get('category-form').elements.title.maxLength=CATEGORY_TITLE_LIMIT;
 try {
   workspace=readWorkspace();
   categoryId=sections()[0].id;
-  get('category').disabled=get('add').disabled=get('stage-hero').disabled=false;
+  get('category').disabled=get('add').disabled=get('stage-hero').disabled=get('category-add').disabled=false;
   renderHeroForm();
   render();
 } catch(error) { message(error.message); }
@@ -351,6 +395,35 @@ get('hero-form').onsubmit=async event=>{
 };
 
 get('category').onchange=event=>{ categoryId=event.target.value; render(); };
+get('category-add').onclick=()=>openCategoryEditor();
+categoryEditor.querySelector('[data-close]').onclick=()=>categoryEditor.close();
+get('category-form').onsubmit=event=>{
+  event.preventDefault();
+  const title=event.currentTarget.elements.title.value;
+  const id=editingCategoryId ?? crypto.randomUUID();
+  const next=editingCategoryId
+    ? sections().map(row=>row.id===id ? {...row,title} : row)
+    : [...sections(),{id,title}];
+  try {
+    stageCategoryChanges(next);
+    categoryEditor.close();
+    const row=get('category-list').querySelector(`[data-id="${CSS.escape(id)}"]`);
+    row?.querySelector('[data-category-action="edit"]').focus({preventScroll:true});
+  } catch(error) {get('category-error').textContent=error.message;}
+};
+get('category-list').onclick=event=>{
+  const button=event.target.closest('[data-category-action]');
+  if (!button) return;
+  const index=Number(button.closest('[data-index]').dataset.index);
+  const action=button.dataset.categoryAction;
+  try {
+    if (action==='edit') openCategoryEditor(sections()[index]);
+    else reorderCategories(index,index+(action==='up' ? -1 : 1));
+  } catch(error) {message(error.message);}
+};
+attachReorder(get('category-list'),(from,to)=>{
+  try { reorderCategories(from,to); } catch(error) {message(error.message);}
+});
 get('add').onclick=()=>openEditor(null);
 get('catalog').onclick=event=>{
   const button=event.target.closest('[data-action]');

@@ -1,11 +1,12 @@
 // © 2026 SIKUMI LAB — SITE BASE
-import { INITIAL_CATALOG } from './initial-catalog.mjs?v=20261212-lp-2';
-import { INITIAL_TERMS } from './initial-terms.mjs?v=20261212-lp-2';
-import { isUpload } from './media.mjs?v=20261212-lp-2';
+import { INITIAL_CATALOG } from './initial-catalog.mjs?v=20261212-lp-3';
+import { INITIAL_TERMS } from './initial-terms.mjs?v=20261212-lp-3';
+import { isUpload } from './media.mjs?v=20261212-lp-3';
 
-export const VERSION = '20261212-lp-2';
+export const VERSION = '20261212-lp-3';
 export const STORAGE_KEY = 'sikumilab-lp-site-base-catalog-v1';
 export const DEFAULT_HERO_IMAGE = 'img/hero-notebook.webp';
+export const CATEGORY_TITLE_LIMIT = 50;
 const format = new Intl.DateTimeFormat('ja-JP', {
   timeZone: 'Asia/Tokyo', dateStyle: 'short', timeStyle: 'short', hourCycle: 'h23'
 });
@@ -38,12 +39,40 @@ export function readPublished(storage) {
 }
 
 export function publicSections({ sections }) {
-  return sections.map(section => ({ ...section, items: section.items.filter(item => !item.hidden) }));
+  return sections
+    .map(section => ({ ...section, items: section.items.filter(item => !item.hidden) }))
+    .filter(section => section.items.length > 0);
 }
 
 export function stageSections(workspace, sections, storage = localStorage) {
   const current = workspace.work ?? workspace.published;
   return stage(workspace,{...current,sections},storage);
+}
+
+export function stageCategories(workspace, categories, storage = localStorage) {
+  const current = workspace.work ?? workspace.published;
+  const existing = new Map(current.sections.map(section => [section.id,section]));
+  const ids = new Set(), titles = new Set();
+  const sections = categories.map(({id,title}) => {
+    if (typeof id !== 'string' || !/^[a-zA-Z0-9_-]+$/.test(id) || ids.has(id)) {
+      throw new Error('カテゴリの識別情報が重複しているか、形式が正しくありません。');
+    }
+    title = typeof title === 'string' ? title.trim() : '';
+    if (!title) throw new Error('カテゴリ名を入力してください。');
+    if (title.length > CATEGORY_TITLE_LIMIT) {
+      throw new Error(`カテゴリ名は${CATEGORY_TITLE_LIMIT}文字以内で入力してください。`);
+    }
+    const normalized = title.normalize('NFKC').toLocaleLowerCase('ja');
+    if (titles.has(normalized)) throw new Error('同じ名前のカテゴリがあります。');
+    ids.add(id);
+    titles.add(normalized);
+    const section = existing.get(id);
+    return section ? {...section,title} : {id,title,note:'',items:[]};
+  });
+  if (current.sections.some(section => !ids.has(section.id))) {
+    throw new Error('カテゴリを削除することはできません。');
+  }
+  return stageSections(workspace,sections,storage);
 }
 
 export function stageTerms(workspace, terms, storage = localStorage) {
@@ -147,15 +176,34 @@ export function mediaReference(input,label) {
 }
 
 export function changeSummary(before, after) {
-  const entries = sections => new Map(sections.flatMap(section => section.items.map((item,index) =>
-    [item.id, { item, section: section.title, index }])));
-  const prior = entries(before), next = entries(after);
+  const previousCategories = new Map(before.map(section => [section.id,section]));
+  const nextCategories = new Set(after.map(section => section.id));
   const changes = [];
+  for (const [index,section] of after.entries()) {
+    const old = previousCategories.get(section.id);
+    if (!old) {
+      changes.push({name:`カテゴリ · ${section.title}`,details:[`追加 · ${index + 1}番目`]});
+    } else if (old.title !== section.title) {
+      changes.push({name:`カテゴリ · ${section.title}`,details:[`名称変更 · ${old.title} → ${section.title}`]});
+    }
+  }
+  const oldOrder = before.filter(section => nextCategories.has(section.id));
+  const newOrder = after.filter(section => previousCategories.has(section.id));
+  if (oldOrder.some((section,index) => section.id !== newOrder[index]?.id)) {
+    changes.push({name:'カテゴリの表示順',details:[
+      `変更前 · ${before.map(section => section.title).join(' → ')}`,
+      `変更後 · ${after.map(section => section.title).join(' → ')}`
+    ]});
+  }
+
+  const entries = sections => new Map(sections.flatMap(section => section.items.map((item,index) =>
+    [item.id, { item, section, index }])));
+  const prior = entries(before), next = entries(after);
   for (const [id, entry] of next) {
     const old = prior.get(id);
     const { item, section, index } = entry;
     if (!old) {
-      const details = [`追加 · ${section}の${index+1}番目`];
+      const details = [`追加 · ${section.title}の${index+1}番目`];
       if (item.hidden) details.push('非表示');
       if (item.image || item.sub?.length) details.push('画像を追加');
       if (item.video) details.push('動画を追加');
@@ -163,7 +211,7 @@ export function changeSummary(before, after) {
       continue;
     }
     const details = [];
-    if (section !== old.section) details.push(`分類 · ${old.section} → ${section}`);
+    if (section.id !== old.section.id) details.push(`分類 · ${old.section.title} → ${section.title}`);
     if (item.name !== old.item.name) details.push(`作品名 · ${old.item.name} → ${item.name}`);
     if (Boolean(item.hidden) !== Boolean(old.item.hidden)) details.push(item.hidden ? '非表示にする' : '再表示する');
     if (item.state !== old.item.state) details.push(`状態 · ${old.item.state} → ${item.state}`);
@@ -177,7 +225,8 @@ export function changeSummary(before, after) {
     if (details.length) changes.push({ name:item.name, details });
   }
   for (const section of after) {
-    const old = before.find(x=>x.id===section.id);
+    const old = previousCategories.get(section.id);
+    if (!old) continue;
     const currentIds = new Set(section.items.map(item=>item.id));
     const oldIds = new Set(old.items.map(item=>item.id));
     const oldOrder = old.items.filter(item=>currentIds.has(item.id));

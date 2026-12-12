@@ -6,9 +6,9 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex">
   <title>制作記録の編集 | シクミラボ</title>
-  <link rel="icon" href="favicon.svg?v=20261212-lp-2" type="image/svg+xml">
-  <link rel="stylesheet" href="base/admin.css?v=20261212-lp-2">
-  <script type="module" src="base/admin.mjs?v=20261212-lp-2"></script>
+  <link rel="icon" href="favicon.svg?v=20261212-lp-3" type="image/svg+xml">
+  <link rel="stylesheet" href="base/admin.css?v=20261212-lp-3">
+  <script type="module" src="base/admin.mjs?v=20261212-lp-3"></script>
 </head>
 <body>
   <header class="mast"><div class="wrap actions"><div class="brand">SITE BASE <small>by SIKUMI LAB</small></div><nav class="actions" aria-label="設定メニュー"><a href="terms.html">用語マスタ</a><a href="./" target="_blank" rel="noopener">LPの表示 ↗</a></nav></div></header>
@@ -29,6 +29,12 @@
         <div class="actions"><button id="stage-hero" type="submit" disabled>写真を作業一覧へ追加</button></div>
       </form>
     </details>
+    <details class="category-panel" id="category-panel">
+      <summary id="manage-categories">カテゴリ管理</summary>
+      <p class="muted">カテゴリの名前や順番を編集できます。変更は作品の編集と一緒に確定します。</p>
+      <div class="actions"><button type="button" id="category-add" disabled>＋ カテゴリを追加</button></div>
+      <div id="category-list" role="list" aria-label="カテゴリ一覧"></div>
+    </details>
     <div class="heading"><label>分類<select id="category" disabled></select></label><button class="primary" id="add" disabled>＋ 作品を追加</button></div>
     <p class="muted">行の長押し、または↑↓で表示順を変更できます。</p>
     <div id="catalog" role="list" aria-label="制作記録"></div>
@@ -38,6 +44,16 @@
       <header><h2 id="editor-title">制作記録を編集</h2><button type="button" data-close>閉じる</button></header>
       <div id="fields" class="dialog-body"></div>
       <footer><p id="editor-error" role="alert"></p><button class="primary" type="submit">作業一覧へ追加</button></footer>
+    </form>
+  </dialog>
+  <dialog id="category-editor" aria-labelledby="category-editor-title">
+    <form id="category-form">
+      <header><h2 id="category-editor-title">カテゴリを編集</h2><button type="button" data-close>閉じる</button></header>
+      <div class="dialog-body">
+        <label class="field"><span>カテゴリ名</span><input name="title" required></label>
+        <p id="category-error" role="alert"></p>
+      </div>
+      <footer><button class="primary" type="submit">作業一覧へ追加</button></footer>
     </form>
   </dialog>
   <dialog id="confirmation" aria-labelledby="confirm-title">

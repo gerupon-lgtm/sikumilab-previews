@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>シクミラボ SIKUMI LAB — 動くところまで、やってみる。</title>
 <meta name="description" content="気になったことを手を動かして確かめる、個人の研究室。つくったもの、止まったもの、これからのものの記録。">
-<link rel="icon" href="favicon.svg?v=20261212-lp-2" type="image/svg+xml">
+<link rel="icon" href="favicon.svg?v=20261212-lp-3" type="image/svg+xml">
 <style>
 :root{
   --navy:#112a3e;
@@ -37,7 +37,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--navy-lift);outline-
 .header-row{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:60px;padding-block:5px}
 .brand{display:inline-flex;align-items:center;gap:10px;color:var(--navy);text-decoration:none;font-size:clamp(1.25rem,2vw,1.65rem);font-weight:900;line-height:1.05;white-space:nowrap}
 .brand img{display:block;width:clamp(30px,3.6vw,38px);height:auto}
-.site-nav,.category-links{display:flex;align-items:center;gap:clamp(10px,1.2vw,20px)}
+.site-nav,.category-links{display:flex;flex:none;align-items:center;gap:clamp(10px,1.2vw,20px)}
 .site-nav a,.nav-toggle{
   display:inline-flex;align-items:center;min-height:44px;color:var(--navy);
   font-size:.875rem;font-weight:750;line-height:1.35;text-decoration:none;white-space:nowrap;
@@ -45,21 +45,25 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--navy-lift);outline-
 .site-nav a:hover{text-decoration:underline;text-underline-offset:.25em}
 .nav-toggle{display:none;font-family:inherit}
 .title-phrase{white-space:nowrap}
+.nav-compact .header-row{min-height:56px}
+.nav-compact .nav-toggle{display:inline-flex;gap:8px;padding-inline:10px;background:var(--surface);border:1px solid var(--line);border-radius:4px;cursor:pointer}
+.nav-compact .nav-toggle::after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
+.nav-compact .nav-toggle[aria-expanded="true"]::after{transform:translateY(2px) rotate(225deg)}
+.nav-compact .site-nav{
+  display:none;position:absolute;top:calc(100% + 4px);right:clamp(16px,3vw,44px);
+  width:min(22rem,calc(100vw - 32px));max-height:calc(100dvh - var(--header-height, 57px) - 16px);
+  overflow:auto;overscroll-behavior:contain;padding:6px;border:1px solid var(--line);
+  border-radius:6px;background:var(--surface);box-shadow:0 8px 24px #112a3e24;
+}
+.nav-compact .nav-toggle[aria-expanded="true"] + .site-nav,.nav-compact .category-links{display:block}
+.nav-compact .site-nav a{display:flex;padding:5px 10px;white-space:normal;overflow-wrap:anywhere;border-radius:4px}
+.nav-compact .site-nav a:hover{background:#f4f7fa}
+.nav-compact .site-nav > a{border-top:1px solid var(--line-soft);border-radius:0}
 @media(max-width:1239px){
-  .header-row{min-height:56px}
-  .nav-toggle{display:inline-flex;gap:8px;padding-inline:10px;background:var(--surface);border:1px solid var(--line);border-radius:4px;cursor:pointer}
-  .nav-toggle::after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
-  .nav-toggle[aria-expanded="true"]::after{transform:translateY(2px) rotate(225deg)}
-  .site-nav{
-    display:none;position:absolute;top:calc(100% + 4px);right:clamp(16px,3vw,44px);
-    width:min(22rem,calc(100vw - 32px));max-height:calc(100dvh - var(--header-height, 57px) - 16px);
-    overflow:auto;overscroll-behavior:contain;padding:6px;border:1px solid var(--line);
-    border-radius:6px;background:var(--surface);box-shadow:0 8px 24px #112a3e24;
-  }
-  .nav-toggle[aria-expanded="true"] + .site-nav,.category-links{display:block}
-  .site-nav a{display:flex;padding:5px 10px;white-space:normal;border-radius:4px}
-  .site-nav a:hover{background:#f4f7fa}
-  .site-nav > a{border-top:1px solid var(--line-soft);border-radius:0}
+  .site-header .header-row{min-height:56px}
+  .site-header .nav-toggle{display:inline-flex}
+  .site-header .site-nav{display:none}
+  .site-header .nav-toggle[aria-expanded="true"] + .site-nav{display:block}
 }
 
 /* ---- hero ---- */
@@ -93,7 +97,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--navy-lift);outline-
 #works section:focus{outline:none}
 #works section + section{margin-top:clamp(20px,3vw,40px);border-top:1px solid var(--line)}
 .sec-head{display:flex;align-items:last baseline;gap:10px;margin-bottom:6px}
-.sec-head h2{font-size:clamp(1.65rem,3.5vw,3rem);font-weight:900;letter-spacing:-.03em;line-height:1.25;color:var(--navy)}
+.sec-head h2{min-width:0;font-size:clamp(1.65rem,3.5vw,3rem);font-weight:900;letter-spacing:-.03em;line-height:1.25;color:var(--navy);overflow-wrap:anywhere}
 .sec-head .count{font-size:.8125rem;color:var(--muted)}
 .sec-note{font-size:.9375rem;color:var(--muted);margin-bottom:18px}
 
@@ -300,10 +304,10 @@ body.lb-open{overflow:hidden}
 </head>
 <body>
 
-<header class="site-header">
+<header class="site-header nav-compact">
   <div class="wrap header-row">
     <a class="brand" href="#top" aria-label="SIKUMI LAB トップ">
-      <img src="favicon.svg?v=20261212-lp-2" width="44" height="44" alt="">
+      <img src="favicon.svg?v=20261212-lp-3" width="44" height="44" alt="">
       SIKUMI LAB
     </a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">制作記録</button>
@@ -322,7 +326,7 @@ body.lb-open{overflow:hidden}
     <p>ここは個人の実験室です。</p>
     <a class="hero-link" href="#works">制作記録を見る <span aria-hidden="true">›</span></a>
   </div>
-  <img class="hero-photo" src="img/hero-notebook.webp?v=20261212-lp-2" width="1536" height="1024" alt="" fetchpriority="high">
+  <img class="hero-photo" src="img/hero-notebook.webp?v=20261212-lp-3" width="1536" height="1024" alt="" fetchpriority="high">
 </section>
 
 <div id="works"></div>
@@ -394,8 +398,8 @@ body.lb-open{overflow:hidden}
 </div>
 
 <script type="module">
-import { VERSION, DEFAULT_HERO_IMAGE, formatUpdatedAt, readPublished, publicSections, termIndex } from './base/catalog.mjs?v=20261212-lp-2';
-import { getUpload, isUpload } from './base/media.mjs?v=20261212-lp-2';
+import { VERSION, DEFAULT_HERO_IMAGE, formatUpdatedAt, readPublished, publicSections, termIndex } from './base/catalog.mjs?v=20261212-lp-3';
+import { getUpload, isUpload } from './base/media.mjs?v=20261212-lp-3';
 
 const published = readPublished();
 const SECTIONS = publicSections(published);
@@ -511,7 +515,7 @@ main.innerHTML = SECTIONS.map(sec => `
       <h2>${sectionTitle(sec.title)}</h2>
       <span class="count">${sec.items.length}</span>
     </div>
-    <p class="sec-note">${esc(sec.note)}</p>
+    ${sec.note ? `<p class="sec-note">${esc(sec.note)}</p>` : ''}
     <div class="grid">${sec.items.map(it => cardHTML(it, n++)).join('')}</div>
   </section>`).join('');
 for (const card of main.querySelectorAll('.card .top')) loadImages(card);
@@ -521,9 +525,11 @@ document.querySelector('.category-links').innerHTML = SECTIONS.map(sec =>
 ).join('');
 
 const header = document.querySelector('.site-header');
+const headerRow = header.querySelector('.header-row');
+const brand = header.querySelector('.brand');
+const siteNav = header.querySelector('.site-nav');
 const navToggle = header.querySelector('.nav-toggle');
 const compactHeader = matchMedia('(max-width:1239px)');
-compactHeader.addEventListener('change', () => navToggle.setAttribute('aria-expanded', 'false'));
 navToggle.addEventListener('click', () => {
   navToggle.setAttribute('aria-expanded', String(navToggle.getAttribute('aria-expanded') !== 'true'));
 });
@@ -538,11 +544,23 @@ document.addEventListener('keydown', event => {
     navToggle.focus();
   }
 });
-function updateHeaderHeight() {
+function updateHeaderLayout() {
+  const wasCompact=header.classList.contains('nav-compact');
+  let compact=compactHeader.matches;
+  if (!compact) {
+    header.classList.remove('nav-compact');
+    const {paddingLeft,paddingRight,columnGap}=getComputedStyle(headerRow);
+    const available=headerRow.clientWidth-parseFloat(paddingLeft)-parseFloat(paddingRight);
+    compact=brand.getBoundingClientRect().width + siteNav.getBoundingClientRect().width + parseFloat(columnGap)>available;
+  }
+  header.classList.toggle('nav-compact',compact);
+  if (compact!==wasCompact) navToggle.setAttribute('aria-expanded','false');
   document.documentElement.style.setProperty('--header-height', `${header.offsetHeight}px`);
 }
-updateHeaderHeight();
-new ResizeObserver(updateHeaderHeight).observe(header);
+updateHeaderLayout();
+compactHeader.addEventListener('change',updateHeaderLayout);
+new ResizeObserver(updateHeaderLayout).observe(headerRow);
+document.fonts.ready.then(updateHeaderLayout);
 if (location.hash.startsWith('#works-')) {
   document.getElementById(location.hash.slice(1))?.scrollIntoView({behavior:'instant'});
 }

@@ -4,7 +4,8 @@ export function attachReorder(container, move, scroller=window) {
   let active=null,timer=0,frame=0;
   const excluded='.row-check,.row-controls,input,button,a,label,summary,details';
   function rowAt(target) {
-    if(target.closest(excluded))return null;
+    const control=target.closest(excluded);
+    if(control && container.contains(control))return null;
     return target.closest('.item-row[data-index]');
   }
   function stop() {

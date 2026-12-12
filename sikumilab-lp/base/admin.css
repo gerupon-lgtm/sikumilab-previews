@@ -18,3 +18,11 @@ dialog{width:min(calc(100% - 20px),720px);max-height:calc(100dvh - 20px);border:
 .media-selection button{margin-left:auto}
 .media-selection img{width:64px;height:46px;object-fit:contain;border:1px solid var(--line);border-radius:4px}
 .media-help{font-size:.875rem;line-height:1.5}
+.category-panel{margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:7px;background:white}
+.category-panel summary{font-weight:700;cursor:pointer}
+.category-panel[open] summary{margin-bottom:10px}
+.category-panel>.actions{margin-block:10px}
+#category-list .item-row:last-child{margin-bottom:0}
+#category-editor [role="alert"]{margin-top:8px}
+#category-editor [role="alert"]:empty{display:none}
+.heading label{min-width:0;max-width:100%}
